@@ -175,21 +175,20 @@ Struktur JSON yang WAJIB dihasilkan:
         const jsonOutput = JSON.parse(responseText.trim());
         parsedResult = analysisSchema.parse(jsonOutput);
       } catch (apiError: unknown) {
-      } catch (apiError: any) {
         // If quota exceeded or API error, fallback to mock mode
-        console.error('[API] Gemini API Error:', apiError?.message || apiError);
-const createMockResult = (category: string, duration: number, weight: number, title: string, organizer: string, reasoning: string, confidence: number = 0.9) => ({
-  title,
-  organizer,
-  category,
-  event_date: new Date().toISOString().split('T')[0],
-  duration_hours: duration,
-  recommended_weight: weight,
-  confidence,
-  reasoning,
-});
+        console.error('[API] Gemini API Error:', apiError instanceof Error ? apiError.message : String(apiError));
+        const createMockResult = (category: string, duration: number, weight: number, title: string, organizer: string, reasoning: string, confidence: number = 0.9) => ({
+          title,
+          organizer,
+          category,
+          event_date: new Date().toISOString().split('T')[0],
+          duration_hours: duration,
+          recommended_weight: weight,
+          confidence,
+          reasoning,
+        });
 
-        if (apiError?.status === 429 || apiError?.message?.includes('quota')) {
+        if (apiError instanceof Error && (apiError.message.includes('quota') || apiError.message.includes('429'))) {
           console.warn('[API] Quota exceeded, using mock fallback');
           const filenameLower = certificate.file_name.toLowerCase();
           let category = 'Seminar';
