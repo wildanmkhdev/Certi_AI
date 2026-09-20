@@ -1,4 +1,3 @@
-import React from 'react';
 import type { Certificate } from '@/types/database';
 import { Calendar, Layers, Trash2, Eye } from 'lucide-react';
 import { StatusBadge, Card, Button } from '@/components/ui';

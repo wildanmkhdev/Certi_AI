@@ -74,6 +74,12 @@ export function Modal({
     <div
       className="fixed inset-0 z-[1040] flex items-center justify-center p-4 bg-gray-900/60 backdrop-blur-sm animate-fade-in"
       onClick={handleBackdropClick}
+      onKeyDown={(e) => {
+        if (e.key === 'Escape') {
+          onClose();
+        }
+      }}
+      tabIndex={-1}
       role="dialog"
       aria-modal="true"
       aria-labelledby={title ? 'modal-title' : undefined}

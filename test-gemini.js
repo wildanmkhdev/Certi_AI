@@ -22,9 +22,6 @@ if (!apiKey || apiKey === 'your-gemini-api-key') {
 
 const ai = new GoogleGenAI({ apiKey });
 
-// Tiny 1x1 red PNG base64 for testing image multimodal prompt
-const sampleImageBase64 = 'iVBORw0KGgoAAAANSUEngineAAAABJRU5ErkJggg=='; 
-
 // 1x1 transparent PNG valid base64
 const validPngBase64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
 

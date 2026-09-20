@@ -9,6 +9,23 @@ import { AuthShell } from '@/components/auth/AuthShell';
 import { Button, Alert, Input } from '@/components/ui';
 import { LecturerSearch } from '@/components/auth/LecturerSearch';
 
+const RoleButton = ({ activeRole, label, icon: Icon, onClick, currentRole }: { activeRole: 'student' | 'lecturer', label: string, icon: any, onClick: () => void, currentRole: 'student' | 'lecturer' }) => (
+  <button
+    type="button"
+    onClick={onClick}
+    className={`flex-1 py-2.5 rounded-lg font-semibold text-sm transition-all duration-200 cursor-pointer ${
+      activeRole === currentRole
+        ? 'bg-[rgb(34_72_19)] text-white shadow-sm'
+        : 'text-gray-500 hover:text-gray-700'
+    }`}
+  >
+    <span className="inline-flex items-center gap-1.5">
+      <Icon className="w-4 h-4" />
+      {label}
+    </span>
+  </button>
+);
+
 export default function RegisterPage() {
   const router = useRouter();
   const supabase = createClient();
@@ -125,34 +142,8 @@ export default function RegisterPage() {
 
               {/* Role Tabs */}
               <div className="flex p-1 bg-gray-100 rounded-xl">
-                <button
-                  type="button"
-                  onClick={() => setRole('student')}
-                  className={`flex-1 py-2.5 rounded-lg font-semibold text-sm transition-all duration-200 cursor-pointer ${
-                    role === 'student'
-                      ? 'bg-[rgb(34_72_19)] text-white shadow-sm'
-                      : 'text-gray-500 hover:text-gray-700'
-                  }`}
-                >
-                  <span className="inline-flex items-center gap-1.5">
-                    <GraduationCap className="w-4 h-4" />
-                    Mahasiswa
-                  </span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setRole('lecturer')}
-                  className={`flex-1 py-2.5 rounded-lg font-semibold text-sm transition-all duration-200 cursor-pointer ${
-                    role === 'lecturer'
-                      ? 'bg-[rgb(34_72_19)] text-white shadow-sm'
-                      : 'text-gray-500 hover:text-gray-700'
-                  }`}
-                >
-                  <span className="inline-flex items-center gap-1.5">
-                    <BookOpen className="w-4 h-4" />
-                    Dosen
-                  </span>
-                </button>
+                <RoleButton activeRole="student" label="Mahasiswa" icon={GraduationCap} onClick={() => setRole('student')} currentRole={role} />
+                <RoleButton activeRole="lecturer" label="Dosen" icon={BookOpen} onClick={() => setRole('lecturer')} currentRole={role} />
               </div>
 
               <Input

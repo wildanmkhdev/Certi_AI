@@ -27,7 +27,6 @@ export async function proxy(request: NextRequest) {
     }
   );
 
-  // Get user session
   const {
     data: { user },
   } = await supabase.auth.getUser();
@@ -41,7 +40,6 @@ export async function proxy(request: NextRequest) {
       return NextResponse.redirect(url);
     }
 
-    // Fetch user profile to check role
     const { data: profile } = await supabase
       .from('profiles')
       .select('role')

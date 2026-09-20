@@ -34,7 +34,6 @@ const validPngBase64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4
 
 async function runProductionSimulation() {
   try {
-    // Step 1: Find a student user ID from profiles
     console.log('\n[Step 1] Finding student profile in Supabase DB...');
     const { data: profiles, error: profErr } = await supabase
       .from('profiles')
@@ -50,7 +49,6 @@ async function runProductionSimulation() {
     const student = profiles[0];
     console.log(`✅ Using student profile: ${student.full_name} (${student.id})`);
 
-    // Step 2: Upload file to Supabase Storage
     console.log('\n[Step 2] Uploading test certificate to Supabase Storage...');
     const certId = crypto.randomUUID();
     const fileName = 'sertifikat-simulasi-prod.png';
@@ -67,7 +65,6 @@ async function runProductionSimulation() {
     }
     console.log(`✅ File uploaded to Storage: ${filePath}`);
 
-    // Step 3: Call Production API POST /api/batches
     console.log('\n[Step 3] Sending POST /api/batches to Production Vercel...');
     console.log(`POST ${prodUrl}/api/batches`);
 
@@ -134,7 +131,6 @@ async function runProductionSimulation() {
 
     console.log(`✅ Batch & Job created in DB! Batch ID: ${batch.id}`);
 
-    // Step 4: Trigger Production Worker GET /api/worker
     console.log('\n[Step 4] Triggering Production Worker endpoint...');
     const workerUrl = `${prodUrl}/api/worker`;
     console.log(`GET ${workerUrl}`);
@@ -156,7 +152,6 @@ async function runProductionSimulation() {
     console.log(`Worker HTTP Status: ${workerStatus} (Time: ${elapsed}ms)`);
     console.log('Worker Response:', JSON.stringify(workerJson, null, 2));
 
-    // Step 5: Check Certificate & Job status in DB
     console.log('\n[Step 5] Checking certificate status in Supabase DB...');
     const { data: updatedCert } = await supabase
       .from('certificates')

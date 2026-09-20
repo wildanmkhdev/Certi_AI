@@ -19,7 +19,6 @@
 import { createClient } from '@supabase/supabase-js';
 import fs from 'fs';
 
-// ─── Load .env.local ──────────────────────────────────────────────────────────
 let env = {};
 if (fs.existsSync('.env.local')) {
   const content = fs.readFileSync('.env.local', 'utf8');
@@ -45,12 +44,6 @@ const HF_ENDPOINT = /\/v1\/?$/.test(hfBaseUrl)
   ? `${hfBaseUrl}/chat/completions`
   : `${hfBaseUrl}/models/${encodeURIComponent(hfModel)}/v1/chat/completions`;
 
-console.log('==================================================');
-console.log('   HUGGING FACE (QWEN-VL) FALLBACK TEST           ');
-console.log('==================================================');
-console.log('Model  :', hfModel);
-console.log('Token  :', hfToken ? `YES (${hfToken.slice(0, 3)}...${hfToken.slice(-4)})` : 'NO!');
-console.log('SaveDB :', SAVE ? 'YES (writes waiting_review)' : 'NO (validate only)');
 if (!hfToken) {
   console.error('\nERROR: HF_TOKEN is not set. Add it to .env.local (hf_xxxxxxxxx) first.');
   process.exit(1);
@@ -60,7 +53,6 @@ const supabase = createClient(supabaseUrl, serviceKey, {
   auth: { persistSession: false, autoRefreshToken: false },
 });
 
-// ─── Normalizer (mirrors src/lib/hf/normalize.ts) ─────────────────────────────
 function normalizeQwenResult(raw) {
   let text = raw.trim();
   if (text.startsWith('```')) {
@@ -129,7 +121,6 @@ function normalizeQwenResult(raw) {
   };
 }
 
-// ─── Schema validator (mirrors combinedSchema from pipeline.ts) ───────────────
 function validateSchema(obj) {
   const errors = [];
   const requiredFields = [
@@ -151,7 +142,6 @@ function validateSchema(obj) {
   return errors;
 }
 
-// ─── Hugging Face chat completion (raw fetch) ─────────────────────────────────
 async function callHuggingFace(dataUrl, prompt) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 80000);
@@ -194,7 +184,6 @@ async function callHuggingFace(dataUrl, prompt) {
   }
 }
 
-// ─── Build prompt (same fields as existing combinedSchema) ─────────────────────
 function buildPrompt(rules) {
   return `Kamu adalah sistem AI verifikasi sertifikat akademik otomatis.
 Tugasmu:
@@ -236,13 +225,12 @@ Hanya kembalikan JSON yang valid tanpa teks tambahan.`;
 
 async function main() {
   // Edge-case unit checks for the normalizer
-  console.log('\n[0] Normalizer edge cases (```json wrapper, string numbers, empty strings)...');
   const fenced = `\`\`\`json
 {"participant_name":"","activity_name":"Webinar AI","organizer":"HF","event_date":"","duration_hours":"3","activity_type":"Webinar","certificate_number":null,"level":"national","valid":"true","category":"Seminar","weight":"1","confidence":"0.8","reason":"ok","recommendation":"Layak disetujui"}
 \`\`\``;
   const edge = normalizeQwenResult(fenced);
   const edgeErrors = validateSchema(edge);
-  console.log(
+  console.error(
     edgeErrors.length === 0 &&
       edge.participant_name === null &&
       edge.duration_hours === 3 &&
@@ -254,7 +242,6 @@ async function main() {
   );
 
   // Load a real certificate
-  console.log('\n[1] Fetching latest certificate from Supabase...');
   const { data: certs, error: certErr } = await supabase
     .from('certificates')
     .select('*')
@@ -266,7 +253,6 @@ async function main() {
     process.exit(1);
   }
   const cert = certs[0];
-  console.log(`  ✅ Using: ${cert.file_name} (${cert.id})`);
 
   const { data: fileBlob, error: dlErr } = await supabase.storage.from('certificates').download(cert.file_path);
   if (dlErr || !fileBlob) {
@@ -282,12 +268,10 @@ async function main() {
   const prompt = buildPrompt(rules);
 
   // [2] DIRECT QWEN CALL
-  console.log('\n[2] Direct Qwen/VL call via Hugging Face (fallback path)...');
   const start = Date.now();
   let qwenText;
   try {
     qwenText = await callHuggingFace(dataUrl, prompt);
-    console.log(`  ✅ HF responded in ${Date.now() - start}ms`);
   } catch (err) {
     console.error('  ❌ HF call failed:', err.message);
     process.exit(1);
@@ -295,20 +279,17 @@ async function main() {
 
   const qwenResult = normalizeQwenResult(qwenText);
   const qwenErrors = validateSchema(qwenResult);
-  console.log('  Qwen normalized result:', JSON.stringify(qwenResult, null, 2));
   if (qwenErrors.length > 0) {
     console.error('  ❌ Qwen result does NOT match CertiAI combinedSchema:', qwenErrors);
     process.exit(1);
   }
-  console.log('  ✅ Qwen result matches CertiAI combinedSchema');
 
   // [3] FALLBACK SIMULATION — Gemini 429/timeout → Qwen → DB
-  console.log('\n[3] Fallback simulation: Gemini 429/timeout skipped -> Qwen -> validate -> save');
-  console.log('  (Simulating that Gemini returned 429/rate-limit/timeout, so we route to Qwen.)');
+  console.error('\n[3] Fallback simulation: Gemini 429/timeout skipped -> Qwen -> validate -> save');
+  console.error('  (Simulating that Gemini returned 429/rate-limit/timeout, so we route to Qwen.)');
   const simulatedGeminiError = 'Gemini API quota exceeded (429)'; // NOT called — simulates the retryable error
-  console.log('  Simulated Gemini error:', simulatedGeminiError);
+  console.error('  Simulated Gemini error:', simulatedGeminiError);
   if (SAVE) {
-    console.log('  --save: writing result to certificate_ai_analysis + certificates (waiting_review)...');
     await supabase.from('certificate_ai_analysis').delete().eq('certificate_id', cert.id);
     const { error: aiErr } = await supabase.from('certificate_ai_analysis').insert({
       certificate_id: cert.id,
@@ -351,20 +332,10 @@ async function main() {
       .select('id, status, title, category')
       .eq('id', cert.id)
       .single();
-    console.log(
-      check && check.status === 'waiting_review'
-        ? `  ✅ DB updated: status=${check.status}, title="${check.title}", category="${check.category}"`
-        : '  ❌ DB status is not waiting_review'
-    );
-    console.log('  ✅ Lecturer review flow will pick this up (status=waiting_review)');
   } else {
     console.log('  (Add --save to persist to Supabase. Certificate was NOT modified.)');
   }
 
-  console.log('\n==================================================');
-  console.log('  ✅ HF FALLBACK TEST PASSED');
-  console.log('  Model:', hfModel);
-  console.log('==================================================\n');
 }
 
 main().catch((err) => {

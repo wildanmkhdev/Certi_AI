@@ -5,13 +5,11 @@
  * reducing execution time from ~9s to ~3s.
  */
 
-import { ai } from '@/lib/gemini/client';
+import { detectLevel, detectRole, getCategoryFromActivity, getWeightFromRules } from './uinsu-rules';
 import { callHuggingFaceVision, getHfModel } from '@/lib/hf/client';
 import { normalizeQwenResult } from '@/lib/hf/normalize';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { z } from 'zod';
-
-// ─── Timeout helper ────────────────────────────────────────────────────────────
 
 /**
  * Race a promise against a timeout. The timer is cleared once the race settles
@@ -35,8 +33,6 @@ async function withTimeout<T>(
     if (timer) clearTimeout(timer);
   }
 }
-
-// ─── Combined Schema ──────────────────────────────────────────────────────────
 
 export const combinedSchema = z.object({
   participant_name: z.string().nullable().default(null),
@@ -79,7 +75,53 @@ export interface PipelineResult {
   modelName: string;
 }
 
-// ─── Mock Fallback ────────────────────────────────────────────────────────────
+function applyUinsuFiltering(result: PipelineResult, certFileName: string): PipelineResult {
+  const extraction = result.extraction;
+  const analysis = result.analysis;
+  
+  let detectedLevel = extraction.level;
+  let detectedRole: string | null = null;
+  let detectedCategory = getCategoryFromActivity(extraction.activity_name || certFileName);
+  let newWeight = analysis.weight;
+  
+  if (!detectedLevel) {
+    detectedLevel = detectLevel(extraction.organizer || certFileName);
+  }
+  
+  if (!detectedRole) {
+    detectedRole = detectRole(extraction.activity_name || extraction.organizer || certFileName);
+  }
+  
+  if (analysis.category) {
+    detectedCategory = getCategoryFromActivity(analysis.category);
+  }
+  
+  newWeight = getWeightFromRules(detectedCategory, detectedLevel, detectedRole, extraction.duration_hours);
+  
+  const isAdjusted = newWeight !== analysis.weight;
+  
+  let newReason = analysis.reason;
+  if (isAdjusted) {
+    newReason = `${analysis.reason || ''} ${analysis.reason ? '; ' : ''}Dijesuaikan dengan pedoman SKK UINSU: ${detectedCategory} (${detectedLevel || 'default'}) + ${detectedRole || 'partisipan'} = Bobot ${newWeight}`;
+  } else {
+    newReason = `${analysis.reason || ''} ${analysis.reason ? '; ' : ''}Sesuai pedoman SKK UINSU: ${detectedCategory} (${detectedLevel || 'default'}) + ${detectedRole || 'partisipan'} = Bobot ${newWeight}`;
+  }
+  
+  return {
+    extraction: {
+      ...extraction,
+      level: detectedLevel,
+    },
+    analysis: {
+      ...analysis,
+      weight: newWeight,
+      category: detectedCategory,
+      reason: newReason,
+      recommendation: newWeight > 0 ? 'Layak disetujui' : 'Perlu verifikasi lebih lanjut',
+    },
+    modelName: result.modelName,
+  };
+}
 
 function mockPipeline(fileName: string): PipelineResult {
   const lower = fileName.toLowerCase();
@@ -105,7 +147,7 @@ function mockPipeline(fileName: string): PipelineResult {
     organizer = 'AWS Academy';
   }
 
-  return {
+  const preliminaryResult: PipelineResult = {
     extraction: {
       participant_name: 'Mock Participant',
       activity_name,
@@ -126,9 +168,9 @@ function mockPipeline(fileName: string): PipelineResult {
     },
     modelName: 'mock-ai-fallback',
   };
-}
 
-// ─── Main Pipeline Entry Point (Single Pass) ──────────────────────────────────
+  return applyUinsuFiltering(preliminaryResult, fileName);
+}
 
 export async function runPipeline(
   certificateId: string
@@ -352,7 +394,7 @@ Hanya kembalikan JSON yang valid tanpa teks tambahan.`;
   // against the existing CertiAI schema (single source of truth).
   const parsed = combinedSchema.parse(normalizeQwenResult(responseText));
 
-  return {
+  const preliminaryResult: PipelineResult = {
     extraction: {
       participant_name: parsed.participant_name,
       activity_name: parsed.activity_name,
@@ -373,4 +415,6 @@ Hanya kembalikan JSON yang valid tanpa teks tambahan.`;
     },
     modelName,
   };
+
+  return applyUinsuFiltering(preliminaryResult, cert.file_name);
 }

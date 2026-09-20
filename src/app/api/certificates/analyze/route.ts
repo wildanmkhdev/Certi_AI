@@ -65,7 +65,6 @@ export async function POST(request: NextRequest) {
     const modelName = isMock ? 'mock-ai-fallback' : 'gemini-3.6-flash';
 
     if (isMock) {
-      console.log('Running AI extraction with Mock Fallback (GEMINI_API_KEY not configured)...');
       // Simple mock parser based on file name or type
       const filenameLower = certificate.file_name.toLowerCase();
       let category = 'Seminar';
@@ -175,12 +174,23 @@ Struktur JSON yang WAJIB dihasilkan:
         // Parse and validate with Zod
         const jsonOutput = JSON.parse(responseText.trim());
         parsedResult = analysisSchema.parse(jsonOutput);
+      } catch (apiError: unknown) {
       } catch (apiError: any) {
         // If quota exceeded or API error, fallback to mock mode
         console.error('[API] Gemini API Error:', apiError?.message || apiError);
+const createMockResult = (category: string, duration: number, weight: number, title: string, organizer: string, reasoning: string, confidence: number = 0.9) => ({
+  title,
+  organizer,
+  category,
+  event_date: new Date().toISOString().split('T')[0],
+  duration_hours: duration,
+  recommended_weight: weight,
+  confidence,
+  reasoning,
+});
+
         if (apiError?.status === 429 || apiError?.message?.includes('quota')) {
           console.warn('[API] Quota exceeded, using mock fallback');
-          // Use mock data from filename
           const filenameLower = certificate.file_name.toLowerCase();
           let category = 'Seminar';
           let duration = 2;
@@ -198,16 +208,7 @@ Struktur JSON yang WAJIB dihasilkan:
             reasoning = 'Mock AI: Quota exceeded - Mendeteksi kata "workshop" dalam nama berkas.';
           }
 
-          parsedResult = {
-            title,
-            organizer,
-            category,
-            event_date: new Date().toISOString().split('T')[0],
-            duration_hours: duration,
-            recommended_weight: weight,
-            confidence: 0.85,
-            reasoning,
-          };
+          parsedResult = createMockResult(category, duration, weight, title, organizer, reasoning, 0.85);
         } else {
           throw apiError;
         }

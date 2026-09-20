@@ -55,6 +55,20 @@ export async function GET(request: NextRequest) {
  * Also protected by CRON_SECRET.
  */
 export async function POST(request: NextRequest) {
+  const processJob = async (certificate: any) => {
+    const { error } = await supabaseAdmin
+      .from('certificates')
+      .update({ status: 'pending', updated_at: new Date().toISOString() })
+      .eq('id', certificate.id);
+
+    if (error) throw error;
+
+    const result = await runWorker();
+
+    return { success: true, ...result };
+  };
+
+  const supabaseAdmin = createAdminClient();
   if (!isAuthorized(request)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }

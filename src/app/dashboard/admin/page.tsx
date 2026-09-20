@@ -257,8 +257,9 @@ export default function AdminDashboard() {
 
                 <form onSubmit={handleAddRule} className="space-y-4 text-sm">
                   <div className="space-y-2">
-                    <label className="text-xs font-bold text-gray-500 uppercase tracking-wider block">Kategori</label>
+                    <label htmlFor="category-select" className="text-xs font-bold text-gray-500 uppercase tracking-wider block">Kategori</label>
                     <select
+                      id="category-select"
                       value={category}
                       onChange={(e) => setCategory(e.target.value)}
                       className="input"
@@ -302,8 +303,9 @@ export default function AdminDashboard() {
                   )}
 
                   <div className="space-y-2">
-                    <label className="text-xs font-bold text-gray-500 uppercase tracking-wider block">Rekomendasi Bobot</label>
+                    <label htmlFor="weight-input" className="text-xs font-bold text-gray-500 uppercase tracking-wider block">Rekomendasi Bobot</label>
                     <Input
+                      id="weight-input"
                       type="number"
                       required
                       min="1"

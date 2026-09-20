@@ -26,8 +26,6 @@ export interface ClaimedJob {
   max_attempts: number;
 }
 
-// ─── Claim one queued job (atomic via DB function) ────────────────────────────
-
 export async function claimNextJob(): Promise<ClaimedJob | null> {
   const supabase = createAdminClient();
 
@@ -49,8 +47,6 @@ export async function claimNextJob(): Promise<ClaimedJob | null> {
     max_attempts: data.max_attempts,
   };
 }
-
-// ─── Count currently processing jobs ─────────────────────────────────────────
 
 export async function countProcessingJobs(): Promise<number> {
   const supabase = createAdminClient();
@@ -74,8 +70,6 @@ function sanitizeDate(dateStr: string | null | undefined): string | null {
   }
   return null;
 }
-
-// ─── Process a single job ─────────────────────────────────────────────────────
 
 export async function processJob(job: ClaimedJob): Promise<void> {
   const supabase = createAdminClient();
@@ -209,8 +203,6 @@ export async function processJob(job: ClaimedJob): Promise<void> {
   }
 }
 
-// ─── Determine if an error warrants retry ─────────────────────────────────────
-
 function isRetryableError(message: string): boolean {
   const retryablePatterns = [
     'rate limit',
@@ -228,8 +220,6 @@ function isRetryableError(message: string): boolean {
   const lower = message.toLowerCase();
   return retryablePatterns.some(p => lower.includes(p));
 }
-
-// ─── Watchdog: Auto-fail stuck jobs after timeout ────────────────────────────
 
 export async function cleanupStuckJobs(): Promise<number> {
   const supabase = createAdminClient();
@@ -270,8 +260,6 @@ export async function cleanupStuckJobs(): Promise<number> {
 
   return stuckJobs.length;
 }
-
-// ─── Worker Run — called by cron/API ─────────────────────────────────────────
 
 export interface WorkerRunResult {
   claimed: number;

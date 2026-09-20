@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { Upload, Loader2, FileText, CheckCircle, X, AlertCircle } from 'lucide-react';
+import { Upload, Loader2, FileText, CheckCircle, X } from "lucide-react";
 import { Alert } from '@/components/ui';
 
 export interface UploadZoneProps {

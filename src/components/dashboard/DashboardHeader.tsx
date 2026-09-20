@@ -146,6 +146,14 @@ export function DashboardHeader({
                         <div
                           key={notif.id}
                           onClick={() => !notif.is_read && markRead(notif.id)}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === ' ') {
+                              e.preventDefault();
+                              !notif.is_read && markRead(notif.id);
+                            }
+                          }}
+                          tabIndex={0}
+                          role="button"
                           className={`p-3 rounded-xl border text-xs cursor-pointer transition-all ${
                             notif.is_read
                               ? 'bg-gray-50/50 border-gray-100 text-gray-500'
