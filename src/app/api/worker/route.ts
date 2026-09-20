@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { createAdminClient } from '@/lib/supabase/admin';
 import { runWorker } from '@/lib/queue/processor';
 
 // Allow up to 5 minutes for AI processing within a single invocation

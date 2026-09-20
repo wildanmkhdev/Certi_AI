@@ -5,6 +5,7 @@
  * reducing execution time from ~9s to ~3s.
  */
 
+import { ai } from '@/lib/gemini/client';
 import { detectLevel, detectRole, getCategoryFromActivity, getWeightFromRules } from './uinsu-rules';
 import { callHuggingFaceVision, getHfModel } from '@/lib/hf/client';
 import { normalizeQwenResult } from '@/lib/hf/normalize';

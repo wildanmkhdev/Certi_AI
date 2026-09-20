@@ -1,3 +1,26 @@
+export const UINSU_WEIGHTS = {
+  national: {
+    participant: 2,
+    officer: 3,
+    speaker: 5,
+  },
+  regional: {
+    participant: 1,
+    officer: 2,
+    speaker: 3,
+  },
+  university: {
+    participant: 1,
+    officer: 2,
+    speaker: 3,
+  },
+  local: {
+    participant: 0.5,
+    officer: 1,
+    speaker: 2,
+  },
+};
+
 export const UINSU_WEIGHT_RULES = {
   aspects: {
     religious: 'keagamaan dan moral pancasila',
@@ -15,61 +38,6 @@ export const UINSU_WEIGHT_RULES = {
     participant: 'Peserta',
     officer: 'Petugas/pembawa acara',
     speaker: 'Penceramah',
-  },
-  weights: {
-    [UINSU_WEIGHT_RULES.aspects.religious]: {
-      [UINSU_WEIGHT_RULES.levels.national]: {
-        [UINSU_WEIGHT_RULES.roles.participant]: 2,
-        [UINSU_WEIGHT_RULES.roles.officer]: 3,
-        [UINSU_WEIGHT_RULES.roles.speaker]: 5,
-      },
-      [UINSU_WEIGHT_RULES.levels.regional]: {
-        [UINSU_WEIGHT_RULES.roles.participant]: 1,
-        [UINSU_WEIGHT_RULES.roles.officer]: 2,
-        [UINSU_WEIGHT_RULES.roles.speaker]: 3,
-      },
-      [UINSU_WEIGHT_RULES.levels.university]: {
-        [UINSU_WEIGHT_RULES.roles.participant]: 1,
-        [UINSU_WEIGHT_RULES.roles.officer]: 2,
-        [UINSU_WEIGHT_RULES.roles.speaker]: 3,
-      },
-      [UINSU_WEIGHT_RULES.levels.local]: {
-        [UINSU_WEIGHT_RULES.roles.participant]: 0.5,
-        [UINSU_WEIGHT_RULES.roles.officer]: 1,
-        [UINSU_WEIGHT_RULES.roles.speaker]: 2,
-      },
-    },
-    [UINSU_WEIGHT_RULES.aspects.reasoning]: {
-      [UINSU_WEIGHT_RULES.levels.national]: {
-        [UINSU_WEIGHT_RULES.roles.participant]: 2,
-        [UINSU_WEIGHT_RULES.roles.officer]: 3,
-        [UINSU_WEIGHT_RULES.roles.speaker]: 5,
-      },
-      [UINSU_WEIGHT_RULES.levels.regional]: {
-        [UINSU_WEIGHT_RULES.roles.participant]: 1,
-        [UINSU_WEIGHT_RULES.roles.officer]: 2,
-        [UINSU_WEIGHT_RULES.roles.speaker]: 3,
-      },
-      [UINSU_WEIGHT_RULES.levels.university]: {
-        [UINSU_WEIGHT_RULES.roles.participant]: 1,
-        [UINSU_WEIGHT_RULES.roles.officer]: 2,
-        [UINSU_WEIGHT_RULES.roles.speaker]: 3,
-      },
-      [UINSU_WEIGHT_RULES.levels.local]: {
-        [UINSU_WEIGHT_RULES.roles.participant]: 0.5,
-        [UINSU_WEIGHT_RULES.roles.officer]: 1,
-        [UINSU_WEIGHT_RULES.roles.speaker]: 2,
-      },
-    },
-    default: {
-      workshop_4_8h: 1,
-      workshop_over_8h: 2,
-      seminar_webinar: 1,
-      competition_local: 1,
-      competition_national: 2,
-      competition_international: 3,
-      certification: 3,
-    },
   },
 };
 
@@ -91,15 +59,15 @@ export const UINSU_CATEGORIES = {
 export const UINSU_ROLE_KEYWORDS = {
   [UINSU_WEIGHT_RULES.roles.participant]: ['peserta', 'ikut serta', 'mengikuti'],
   [UINSU_WEIGHT_RULES.roles.officer]: ['ketua', 'sekretaris', 'bendahara', 'anggota', 'panitia', 'penyelenggara', 'pembawa acara'],
-  [UINSU_WEIGHT_RULES.roles.speaker]: ['penceramah', 'narasumber', ' pembicara', 'moderator', 'keynote speaker'],
+  [UINSU_WEIGHT_RULES.roles.speaker]: ['penceramah', 'narasumber', 'pembicara', 'moderator', 'keynote speaker'],
 };
 
 export function detectLevel(text: string): string | null {
   const lower = text.toLowerCase();
   
-  if (lower.includes('nasional') || lower.includes('nasional')) return UINSU_WEIGHT_RULES.levels.national;
+  if (lower.includes('nasional')) return UINSU_WEIGHT_RULES.levels.national;
   if (lower.includes('regional') || lower.includes('propinsi') || lower.includes('provinsi')) return UINSU_WEIGHT_RULES.levels.regional;
-  if (lower.includes('universitas') || lower.includes('uinsu') || lower.includes('uinsu')) return UINSU_WEIGHT_RULES.levels.university;
+  if (lower.includes('universitas') || lower.includes('uinsu')) return UINSU_WEIGHT_RULES.levels.university;
   if (lower.includes('lokal') || lower.includes('kampus') || lower.includes('jurusan') || lower.includes('prodi')) return UINSU_WEIGHT_RULES.levels.local;
   
   return null;
@@ -137,49 +105,50 @@ export function getWeightFromRules(
   category: string,
   level: string | null,
   role: string | null,
-  durationHours?: number
+  durationHours?: number | null
 ): number {
   const lowerCategory = category.toLowerCase();
   const lowerLevel = level?.toLowerCase();
+  const hours = durationHours ?? undefined;
   
   if (lowerCategory === 'seminar' || lowerCategory === 'webinar') {
-    return UINSU_WEIGHT_RULES.weights.default.seminar_webinar;
+    return 1;
   }
   
   if (lowerCategory === 'workshop') {
-    if (durationHours && durationHours > 8) {
-      return UINSU_WEIGHT_RULES.weights.default.workshop_over_8h;
+    if (hours && hours > 8) {
+      return 2;
     }
-    return UINSU_WEIGHT_RULES.weights.default.workshop_4_8h;
+    return 1;
   }
   
   if (lowerCategory === 'competition' || lowerCategory === 'lomba') {
-    if (lowerLevel === UINSU_WEIGHT_RULES.levels.national) return UINSU_WEIGHT_RULES.weights.default.competition_national;
-    if (lowerLevel === UINSU_WEIGHT_RULES.levels.regional) return UINSU_WEIGHT_RULES.weights.default.competition_local;
-    if (lowerLevel === UINSU_WEIGHT_RULES.levels.university) return UINSU_WEIGHT_RULES.weights.default.competition_local;
-    if (lowerLevel === UINSU_WEIGHT_RULES.levels.local) return UINSU_WEIGHT_RULES.weights.default.competition_local;
-    return UINSU_WEIGHT_RULES.weights.default.competition_local;
+    if (lowerLevel === UINSU_WEIGHT_RULES.levels.national) return 2;
+    if (lowerLevel === UINSU_WEIGHT_RULES.levels.regional) return 1;
+    if (lowerLevel === UINSU_WEIGHT_RULES.levels.university) return 1;
+    if (lowerLevel === UINSU_WEIGHT_RULES.levels.local) return 1;
+    return 1;
   }
   
   if (lowerCategory === 'certification') {
-    return UINSU_WEIGHT_RULES.weights.default.certification;
+    return 3;
   }
   
   if (lowerCategory === 'religious' || lowerCategory === 'moral') {
-    if (level) {
-      const levelWeights = UINSU_WEIGHT_RULES.weights[UINSU_WEIGHT_RULES.aspects.religious]?.[level];
-      if (levelWeights && role) {
-        return levelWeights[role] ?? levelWeights[UINSU_WEIGHT_RULES.roles.participant] ?? 1;
+    if (level && role) {
+      const levelWeights = UINSU_WEIGHTS[level as keyof typeof UINSU_WEIGHTS];
+      if (levelWeights && levelWeights[role as keyof typeof levelWeights]) {
+        return levelWeights[role as keyof typeof levelWeights];
       }
     }
     return 1;
   }
   
   if (lowerCategory === 'reasoning') {
-    if (level) {
-      const levelWeights = UINSU_WEIGHT_RULES.weights[UINSU_WEIGHT_RULES.aspects.reasoning]?.[level];
-      if (levelWeights && role) {
-        return levelWeights[role] ?? levelWeights[UINSU_WEIGHT_RULES.roles.participant] ?? 1;
+    if (level && role) {
+      const levelWeights = UINSU_WEIGHTS[level as keyof typeof UINSU_WEIGHTS];
+      if (levelWeights && levelWeights[role as keyof typeof levelWeights]) {
+        return levelWeights[role as keyof typeof levelWeights];
       }
     }
     return 1;
