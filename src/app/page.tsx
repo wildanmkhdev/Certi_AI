@@ -2,6 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
+import { BrandMark } from '@/components/ui';
 import {
   ArrowRight,
   Check,
@@ -43,25 +44,25 @@ function SignatureArt() {
         </div>
 
         {/* Stamp */}
-        <div className="mt-6 inline-flex items-center gap-2 rounded-lg border-2 border-dashed border-gold px-3 py-1.5">
+        <div className="mt-6 inline-flex items-center gap-2 rounded-[10px] border-2 border-dashed border-gold px-3 py-1.5">
           <CheckCircle2 className="w-4 h-4 text-green-700" />
-          <span className="text-xs font-bold text-green-800 tracking-wide">
+          <span className="text-[13px] font-semibold text-green-800 tracking-wide">
             Sertifikat Terverifikasi
           </span>
         </div>
       </div>
 
       {/* Floating result card */}
-      <div className="absolute -right-2 sm:-right-6 -bottom-10 rotate-[3deg] w-[220px] sm:w-[240px] bg-white border border-green-200 rounded-[14px] p-4 shadow-soft">
+      <div className="relative sm:absolute sm:-right-16 sm:-bottom-10 -mt-6 sm:mt-0 mx-auto sm:mx-0 rotate-[3deg] w-full max-w-[250px] sm:w-[240px] bg-white border border-green-200 rounded-[14px] p-4 shadow-soft">
         <div className="flex items-center gap-2 mb-3">
           <div className="w-7 h-7 rounded-full bg-green-100 flex items-center justify-center">
             <FileCheck className="w-4 h-4 text-green-700" />
           </div>
-          <span className="text-xs font-bold text-green-800">
+          <span className="text-[13px] font-semibold text-green-800">
             Rekomendasi Bobot &amp; Hasil
           </span>
         </div>
-        <div className="space-y-1.5 text-xs">
+        <div className="space-y-1.5 text-[13px]">
           <div className="flex justify-between">
             <span className="text-ink-soft">Kategori</span>
             <span className="font-semibold text-ink">Workshop</span>
@@ -72,12 +73,12 @@ function SignatureArt() {
           </div>
           <div className="flex justify-between">
             <span className="text-ink-soft">Bobot</span>
-            <span className="font-bold text-green-700">1</span>
+            <span className="font-semibold text-green-700">1</span>
           </div>
         </div>
         <div className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-green-100 px-2.5 py-1">
           <Check className="w-3 h-3 text-green-700" strokeWidth={3} />
-          <span className="text-[11px] font-semibold text-green-800">Disetujui</span>
+          <span className="text-[13px] font-semibold text-green-800">Disetujui</span>
         </div>
       </div>
     </div>
@@ -118,20 +119,23 @@ export default function LandingPage() {
       {/* NAV */}
       <header className="glass sticky top-0 z-50">
         <div className="container-page py-3.5 flex items-center justify-between">
-          <Link href="/" className="flex items-baseline gap-2.5 group">
-            <span className="text-2xl font-semibold text-green-950 font-display tracking-tight">
-              Certi<span className="text-green-800">AI</span>
-            </span>
-            <span className="hidden sm:inline text-[11px] font-medium text-ink-soft tracking-wide">
-              UIN Sumatera Utara
+          <Link href="/" className="flex items-center gap-2 sm:gap-3 group">
+            <BrandMark size="sm" className="sm:w-10 sm:h-10" />
+            <span className="flex flex-col">
+              <span className="text-xl sm:text-2xl font-semibold text-green-950 font-display tracking-tight leading-none">
+                Certi<span className="text-green-700">AI</span>
+              </span>
+              <span className="hidden sm:block text-[12px] font-medium text-ink-soft tracking-wide mt-0.5">
+                UIN Sumatera Utara
+              </span>
             </span>
           </Link>
 
-          <div className="flex items-center gap-3">
-            <Link href="/login" className="btn-ghost px-5 text-[15px]">
+          <div className="flex items-center gap-2 sm:gap-3">
+            <Link href="/login" className="btn-ghost px-3 sm:px-5 text-[14px] sm:text-[15px]">
               Masuk
             </Link>
-            <Link href="/register" className="btn-primary px-6 text-[15px]">
+            <Link href="/register" className="btn-primary px-4 sm:px-6 text-[14px] sm:text-[15px]">
               Daftar Gratis
             </Link>
           </div>
@@ -259,7 +263,7 @@ export default function LandingPage() {
           <div className="container-page">
             <div className="card-dark px-6 py-14 sm:px-12 sm:py-16">
               <div className="text-center max-w-2xl mx-auto mb-14">
-                <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-white/15 text-xs font-semibold text-green-100 uppercase tracking-wider">
+                <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-white/15 text-[13px] font-semibold text-green-100 uppercase tracking-wider">
                   Cara Kerja
                 </div>
                 <h2 className="text-white text-[clamp(26px,3vw,34px)] mt-4">
@@ -270,10 +274,10 @@ export default function LandingPage() {
                 </p>
               </div>
 
-              <ol className="grid md:grid-cols-3 gap-10 relative">
+              <ol className="grid md:grid-cols-3 gap-10 relative before:content-[''] before:absolute before:top-[22px] before:left-8 before:right-8 before:h-px before:bg-white/15 before:hidden md:before:block">
                 <li className="relative">
                   <div className="flex items-start gap-4">
-                    <div className="flex items-center justify-center w-11 h-11 rounded-full bg-white/10 border border-white/20 text-white font-display text-lg font-semibold shrink-0">
+                    <div className="relative z-10 flex items-center justify-center w-11 h-11 rounded-full bg-green-950 border border-white/25 text-white font-display text-lg font-semibold shrink-0">
                       1
                     </div>
                     <div>
@@ -287,7 +291,7 @@ export default function LandingPage() {
 
                 <li className="relative">
                   <div className="flex items-start gap-4">
-                    <div className="flex items-center justify-center w-11 h-11 rounded-full bg-white/10 border border-white/20 text-white font-display text-lg font-semibold shrink-0">
+                    <div className="relative z-10 flex items-center justify-center w-11 h-11 rounded-full bg-green-950 border border-white/25 text-white font-display text-lg font-semibold shrink-0">
                       2
                     </div>
                     <div>
@@ -297,7 +301,7 @@ export default function LandingPage() {
                       <p className="text-green-100/80 text-[15px]">
                         Mengenali kategori &amp; durasi, lalu merekomendasikan bobot.
                       </p>
-                      <span className="inline-block mt-3 px-3 py-1 rounded-full bg-white/10 text-[11px] font-semibold text-green-100">
+                      <span className="inline-block mt-3 px-3 py-1 rounded-full bg-white/10 text-[13px] font-semibold text-green-100">
                         Teknologi pembacaan otomatis
                       </span>
                     </div>
@@ -306,7 +310,7 @@ export default function LandingPage() {
 
                 <li className="relative">
                   <div className="flex items-start gap-4">
-                    <div className="flex items-center justify-center w-11 h-11 rounded-full bg-white/10 border border-white/20 text-white font-display text-lg font-semibold shrink-0">
+                    <div className="relative z-10 flex items-center justify-center w-11 h-11 rounded-full bg-green-950 border border-white/25 text-white font-display text-lg font-semibold shrink-0">
                       3
                     </div>
                     <div>
@@ -317,7 +321,7 @@ export default function LandingPage() {
                         Dosen memeriksa rekomendasi sistem, menyesuaikan, lalu memberi
                         keputusan akhir.
                       </p>
-                      <span className="inline-block mt-3 px-3 py-1 rounded-full bg-white/10 text-[11px] font-semibold text-green-100">
+                      <span className="inline-block mt-3 px-3 py-1 rounded-full bg-white/10 text-[13px] font-semibold text-green-100">
                         Keputusan manusia
                       </span>
                     </div>
@@ -376,17 +380,17 @@ export default function LandingPage() {
         {/* CONTOH HASIL REKOMENDASI */}
         <section className="py-20 bg-bg-soft">
           <div className="container-page">
-            <div className="card-dark px-6 py-14 sm:px-12 sm:py-16">
+            <div className="bg-white border border-green-200 rounded-[28px] px-6 py-14 shadow-soft-sm sm:px-12 sm:py-16">
               <div className="grid lg:grid-cols-2 gap-12 items-center">
                 {/* Copy */}
                 <div>
-                  <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-white/15 text-xs font-semibold text-green-100 uppercase tracking-wider">
+                  <div className="eyebrow">
                     Contoh Hasil
                   </div>
-                  <h2 className="text-white text-[clamp(26px,3vw,34px)] mt-4 mb-4">
+                  <h2 className="text-[clamp(26px,3vw,34px)] mt-4 mb-4">
                     Seperti apa hasil rekomendasinya?
                   </h2>
-                  <p className="text-green-100/80 text-[17px] leading-relaxed max-w-md">
+                  <p className="text-ink-soft text-[17px] leading-relaxed max-w-md">
                     Setelah sertifikat diunggah, sistem menyusun rekomendasi kategori,
                     durasi, dan bobot dalam satu tampilan ringkas — siap ditinjau dosen.
                   </p>
@@ -401,10 +405,10 @@ export default function LandingPage() {
                         <FileText className="w-5 h-5 text-green-700" />
                       </div>
                       <div>
-                        <div className="text-sm font-semibold text-green-800">
+                        <div className="text-[15px] font-semibold text-green-800">
                           Rekomendasi Bobot &amp; Hasil
                         </div>
-                        <div className="text-xs text-ink-soft">Sertifikat-Pelatihan-Jurnalistik.pdf</div>
+                        <div className="text-[13px] text-ink-soft">Sertifikat-Pelatihan-Jurnalistik.pdf</div>
                       </div>
                     </div>
 
@@ -419,7 +423,7 @@ export default function LandingPage() {
                       </div>
                       <div className="flex justify-between text-[15px]">
                         <span className="text-ink-soft">Rekomendasi Bobot</span>
-                        <span className="font-bold text-green-700 text-lg">1</span>
+                        <span className="font-semibold text-green-700 text-lg">1</span>
                       </div>
                     </div>
 
@@ -491,18 +495,21 @@ export default function LandingPage() {
       {/* FOOTER */}
       <footer className="bg-white border-t border-green-200 py-10">
         <div className="container-page flex flex-col md:flex-row items-center justify-between gap-5">
-          <div className="flex items-baseline gap-2.5">
-            <span className="text-xl font-semibold text-green-950 font-display">
-              Certi<span className="text-green-800">AI</span>
-            </span>
-            <span className="text-xs text-ink-soft">UIN Sumatera Utara</span>
+          <div className="flex items-center gap-3">
+            <BrandMark size="sm" />
+            <div className="flex flex-col">
+              <span className="text-xl font-semibold text-green-950 font-display leading-none">
+                Certi<span className="text-green-700">AI</span>
+              </span>
+              <span className="text-[13px] text-ink-soft mt-0.5">UIN Sumatera Utara</span>
+            </div>
           </div>
 
           <div className="flex flex-col items-center md:items-end gap-3">
             <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-green-100 border border-green-200 text-[12px] font-semibold text-green-800">
               Sistem merekomendasikan. Manusia memutuskan.
             </span>
-            <p className="text-sm text-ink-soft">
+            <p className="text-[15px] text-ink-soft">
               © 2026 CertiAI — Universitas Islam Negeri Sumatera Utara
             </p>
           </div>

@@ -15,21 +15,21 @@ export function Badge({
   className = '',
   ...props
 }: BadgeProps) {
-  const baseClasses = 'inline-flex items-center gap-1.5 rounded-full font-bold border';
-  
+  const baseClasses = 'inline-flex items-center gap-1.5 rounded-full font-semibold border';
+
   const variants = {
-    default: 'bg-gray-50 text-gray-600 border-gray-200',
-    success: 'bg-green-50 text-green-700 border-green-200',
-    warning: 'bg-amber-50 text-amber-700 border-amber-200',
+    default: 'bg-bg-soft text-ink-soft border-line',
+    success: 'bg-green-100 text-green-800 border-green-200',
+    warning: 'bg-gold/10 text-ink border-gold/30',
     error: 'bg-red-50 text-red-700 border-red-200',
-    info: 'bg-blue-50 text-blue-700 border-blue-200',
-    uinsu: 'bg-[rgb(232_245_233)] text-[rgb(34_72_19)] border-[rgb(76_175_80)]/30',
+    info: 'bg-green-100 text-green-800 border-green-200',
+    uinsu: 'bg-green-100 text-green-800 border-green-600/30',
   };
-  
+
   const sizes = {
-    sm: 'px-2 py-0.5 text-[10px]',
-    md: 'px-2.5 py-1 text-xs',
-    lg: 'px-3 py-1.5 text-sm',
+    sm: 'px-2.5 py-1 text-[13px]',
+    md: 'px-3 py-1 text-[14px]',
+    lg: 'px-3.5 py-1.5 text-[15px]',
   };
   
   const classes = `${baseClasses} ${variants[variant]} ${sizes[size]} ${className}`;
@@ -51,12 +51,12 @@ export interface StatusBadgeProps {
 export function StatusBadge({ status, size = 'md' }: StatusBadgeProps) {
   const statusConfig: Record<CertificateStatus, { label: string; variant: BadgeProps['variant']; animate?: boolean }> = {
     pending: { label: 'Mengantri', variant: 'default' },
-    processing: { label: 'Dianalisis AI', variant: 'info', animate: true },
-    ai_completed: { label: 'AI Selesai', variant: 'info' },
+    processing: { label: 'Sedang Diproses', variant: 'info', animate: true },
+    ai_completed: { label: 'Rekomendasi Siap', variant: 'info' },
     waiting_review: { label: 'Menunggu Dosen', variant: 'warning' },
     approved: { label: 'Disetujui', variant: 'success' },
     rejected: { label: 'Ditolak', variant: 'error' },
-    failed: { label: 'Gagal Analisis', variant: 'error' },
+    failed: { label: 'Gagal Diproses', variant: 'error' },
   };
   
   const config = statusConfig[status];

@@ -102,13 +102,6 @@ export function UploadZone({
     }
   };
 
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      handleClick();
-    }
-  };
-
   const handleSubmit = async () => {
     if (selectedFiles.length === 0) return;
     setError(null);
@@ -135,73 +128,71 @@ export function UploadZone({
       )}
 
       {/* Drop Zone */}
-      <div
-        role="button"
-        tabIndex={disabled || uploading ? -1 : 0}
+      <input
+        ref={fileInputRef}
+        type="file"
+        onChange={handleChange}
+        accept={accept}
+        multiple
+        className="hidden"
+        disabled={disabled || uploading}
+        aria-label="Unggah berkas sertifikat"
+      />
+      <button
+        type="button"
         onDragEnter={handleDrag}
         onDragOver={handleDrag}
         onDragLeave={handleDrag}
         onDrop={handleDrop}
         onClick={handleClick}
-        onKeyDown={handleKeyDown}
         className={`
-          relative border-2 border-dashed rounded-2xl p-8 md:p-10
+          relative w-full border-2 border-dashed rounded-[20px] p-8 md:p-10
           flex flex-col items-center justify-center text-center
           transition-all duration-300 cursor-pointer
-          focus:outline-none focus:ring-2 focus:ring-[rgb(34_72_19)] focus:ring-offset-2
+          focus-visible:ring-2 focus-visible:ring-green-700 focus-visible:ring-offset-2
           ${dragActive
-            ? 'border-[rgb(34_72_19)] bg-[rgb(232_245_233)]/40 scale-[1.02]'
-            : 'border-gray-200 bg-gray-50/50 hover:border-[rgb(76_175_80)]/40 hover:bg-[rgb(232_245_233)]/20'
+            ? 'border-green-800 bg-green-100/40 scale-[1.02]'
+            : 'border-line bg-bg-soft hover:border-green-600/40 hover:bg-green-100/20'
           }
           ${(disabled || uploading) && 'opacity-60 cursor-not-allowed'}
         `}
       >
-        <input
-          ref={fileInputRef}
-          type="file"
-          onChange={handleChange}
-          accept={accept}
-          multiple
-          className="hidden"
-          disabled={disabled || uploading}
-          aria-label="Upload certificate files"
-        />
-
         {uploading ? (
-          <div className="space-y-3">
-            <div className="w-14 h-14 rounded-2xl bg-white border-2 border-[rgb(34_72_19)] flex items-center justify-center mx-auto">
-              <Loader2 className="w-7 h-7 text-[rgb(34_72_19)] animate-spin" />
-            </div>
-            <div>
-              <p className="font-bold text-gray-900 mb-1">Mengunggah sertifikat...</p>
-              <p className="text-sm text-gray-500">Harap tunggu, jangan tutup halaman ini</p>
-            </div>
-          </div>
+          <span className="block space-y-3">
+            <span className="w-14 h-14 rounded-[20px] bg-white border-2 border-green-800 flex items-center justify-center mx-auto">
+              <Loader2 className="w-7 h-7 text-green-800 animate-spin" />
+            </span>
+            <span className="block">
+              <span className="block font-semibold text-ink mb-1">Mengunggah sertifikat...</span>
+              <span className="block text-[15px] text-ink-soft">Harap tunggu, jangan tutup halaman ini</span>
+            </span>
+          </span>
         ) : (
           <>
-            <div className="w-14 h-14 bg-white border-2 border-gray-200 rounded-2xl flex items-center justify-center text-[rgb(34_72_19)] shadow-sm mb-4 hover:scale-105 transition-transform duration-300 mx-auto">
+            <span className="w-14 h-14 bg-white border-2 border-line rounded-[20px] text-green-800 shadow-sm mb-4 transition-transform duration-300 mx-auto flex items-center justify-center">
               <Upload className="w-6 h-6" />
-            </div>
-            <p className="text-base font-bold text-gray-900">
+            </span>
+            <span className="block text-base font-semibold text-ink">
               Pilih dokumen atau seret ke sini
-            </p>
-            <p className="text-sm text-gray-500 mt-1">
+            </span>
+            <span className="block text-[15px] text-ink-soft mt-1">
               PDF, JPG, JPEG, PNG hingga {maxSize}MB — maks. {maxFiles} file
-            </p>
+            </span>
           </>
         )}
-      </div>
+      </button>
 
       {/* Selected Files List */}
       {selectedFiles.length > 0 && !uploading && (
         <div className="space-y-2">
           <div className="flex items-center justify-between">
-            <p className="text-sm font-semibold text-gray-700">
+            <p className="text-[15px] font-semibold text-ink">
               {selectedFiles.length} file dipilih
             </p>
             <button
+              type="button"
               onClick={() => setSelectedFiles([])}
-              className="text-xs text-gray-400 hover:text-red-500 transition-colors"
+              className="text-[13px] font-medium text-ink-soft hover:text-red-600 transition-colors px-2 py-1"
             >
               Hapus semua
             </button>
@@ -211,21 +202,22 @@ export function UploadZone({
             {selectedFiles.map((file, idx) => (
               <div
                 key={`${file.name}-${idx}`}
-                className="flex items-center gap-3 bg-white border border-gray-100 rounded-xl px-3 py-2 group"
+                className="flex items-center gap-3 bg-white border border-line rounded-[14px] px-3 py-2 group"
               >
-                <div className="w-7 h-7 rounded-lg bg-[rgb(232_245_233)] flex items-center justify-center shrink-0">
-                  <FileText className="w-3.5 h-3.5 text-[rgb(34_72_19)]" />
+                <div className="w-7 h-7 rounded-[10px] bg-green-100 flex items-center justify-center shrink-0">
+                  <FileText className="w-3.5 h-3.5 text-green-800" />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="text-xs font-medium text-gray-900 truncate">{file.name}</p>
-                  <p className="text-xs text-gray-400">{formatFileSize(file.size)}</p>
+                  <p className="text-[14px] font-medium text-ink truncate">{file.name}</p>
+                  <p className="text-[13px] text-ink-soft">{formatFileSize(file.size)}</p>
                 </div>
                 <button
+                  type="button"
                   onClick={(e) => { e.stopPropagation(); removeFile(idx); }}
-                  className="w-5 h-5 rounded-full flex items-center justify-center text-gray-300 hover:text-red-400 hover:bg-red-50 transition-all opacity-0 group-hover:opacity-100"
+                  className="w-7 h-7 rounded-full flex items-center justify-center text-ink-soft hover:text-red-600 hover:bg-red-50 transition-all"
                   aria-label={`Hapus ${file.name}`}
                 >
-                  <X className="w-3 h-3" />
+                  <X className="w-3.5 h-3.5" />
                 </button>
               </div>
             ))}
@@ -234,29 +226,31 @@ export function UploadZone({
           {/* Submit Button */}
           <button
             id="btn-submit-certificates"
+            type="button"
             onClick={handleSubmit}
             disabled={uploading}
             className="
-              w-full py-3 px-4 rounded-xl
-              bg-[rgb(34_72_19)] hover:bg-[rgb(45_95_25)]
-              text-white text-sm font-bold
+              w-full min-h-[44px] py-3 px-4 rounded-full
+              bg-green-700 hover:bg-green-800
+              text-white text-[15px] font-semibold
               flex items-center justify-center gap-2
-              transition-all duration-200 hover:shadow-md active:scale-[0.98]
+              shadow-soft-sm
+              transition-all duration-200 hover:shadow-soft active:scale-[0.98]
               disabled:opacity-50 disabled:cursor-not-allowed
             "
           >
             <CheckCircle className="w-4 h-4" />
-            Ajukan {selectedFiles.length} Sertifikat untuk Analisis AI
+            Ajukan {selectedFiles.length} Sertifikat untuk Dibaca Sistem
           </button>
         </div>
       )}
 
       {/* Upload Guidelines */}
-      <div className="bg-[rgb(232_245_233)] border border-[rgb(76_175_80)]/30 rounded-xl p-4">
-        <h4 className="text-xs font-bold text-[rgb(34_72_19)] uppercase tracking-wider mb-2">
-          Aturan Bobot UINSU:
+      <div className="bg-green-100 border border-green-600/30 rounded-[14px] p-4">
+        <h4 className="text-[13px] font-semibold text-green-800 uppercase tracking-wider mb-2">
+          Aturan Bobot UINSU
         </h4>
-        <ul className="text-xs text-gray-700 space-y-1">
+        <ul className="text-[14px] text-ink space-y-1">
           <li>• Workshop 4-8 jam = Bobot 1</li>
           <li>• Workshop &gt;8 jam = Bobot 2</li>
           <li>• Seminar &lt;4 jam = Bobot 1</li>

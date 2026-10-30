@@ -163,43 +163,43 @@ export default function AdminDashboard() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex flex-col">
-        <div className="h-16 bg-white border-b border-gray-200 animate-shimmer" />
+      <div className="min-h-screen bg-bg-soft flex flex-col">
+        <div className="h-16 bg-white border-b border-line animate-shimmer" />
         <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
             {[...Array(4)].map((_, i) => (
-              <Skeleton key={i} className="h-28 rounded-2xl" />
+              <Skeleton key={i} className="h-28 rounded-[20px]" />
             ))}
           </div>
-          <Skeleton className="h-96 rounded-3xl" />
+          <Skeleton className="h-96 rounded-[20px]" />
         </main>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 text-gray-900 flex flex-col">
-      <DashboardHeader profile={profile} title="Dashboard" roleLabel="Dashboard Administrator" />
+    <div className="min-h-screen bg-bg-soft text-ink flex flex-col">
+      <DashboardHeader profile={profile} title="Dasbor" roleLabel="Dasbor Administrator" />
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
         {/* Stats */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           <StatCard title="Total Sertifikat" value={statsTotal} icon={FileText} />
           <StatCard title="Aturan Bobot Aktif" value={statsActiveRules} icon={Settings} variant="success" />
-          <StatCard title="Menunggu Review" value={statsWaiting} icon={Clock} variant="warning" />
+          <StatCard title="Menunggu Tinjauan" value={statsWaiting} icon={Clock} variant="warning" />
           <StatCard title="Log Aktivitas" value={statsLogs} icon={Database} variant="primary" />
         </div>
 
         {/* Worklist */}
         <div className="card p-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-gray-100 mb-6 gap-3">
-            <div className="flex gap-2 p-1 bg-gray-100 rounded-xl border border-gray-200 self-start">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-line mb-6 gap-3">
+            <div className="flex gap-2 p-1 bg-green-100 rounded-[14px] border border-line self-start">
               <button
                 onClick={() => setActiveTab('rules')}
-                className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-all duration-300 cursor-pointer ${
+                className={`flex items-center gap-2 px-4 py-2 min-h-[44px] rounded-[10px] text-[14px] font-semibold transition-all duration-300 cursor-pointer ${
                   activeTab === 'rules'
-                    ? 'bg-[rgb(34_72_19)] text-white shadow-sm'
-                    : 'text-gray-500 hover:text-gray-800'
+                    ? 'bg-green-800 text-white shadow-soft-sm'
+                    : 'text-ink-soft hover:text-ink'
                 }`}
               >
                 <Settings className="w-4 h-4" />
@@ -207,10 +207,10 @@ export default function AdminDashboard() {
               </button>
               <button
                 onClick={() => setActiveTab('certs')}
-                className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-all duration-300 cursor-pointer ${
+                className={`flex items-center gap-2 px-4 py-2 min-h-[44px] rounded-[10px] text-[14px] font-semibold transition-all duration-300 cursor-pointer ${
                   activeTab === 'certs'
-                    ? 'bg-[rgb(34_72_19)] text-white shadow-sm'
-                    : 'text-gray-500 hover:text-gray-800'
+                    ? 'bg-green-800 text-white shadow-soft-sm'
+                    : 'text-ink-soft hover:text-ink'
                 }`}
               >
                 <FileText className="w-4 h-4" />
@@ -218,14 +218,14 @@ export default function AdminDashboard() {
               </button>
               <button
                 onClick={() => setActiveTab('logs')}
-                className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-all duration-300 cursor-pointer ${
+                className={`flex items-center gap-2 px-4 py-2 min-h-[44px] rounded-[10px] text-[14px] font-semibold transition-all duration-300 cursor-pointer ${
                   activeTab === 'logs'
-                    ? 'bg-[rgb(34_72_19)] text-white shadow-sm'
-                    : 'text-gray-500 hover:text-gray-800'
+                    ? 'bg-green-800 text-white shadow-soft-sm'
+                    : 'text-ink-soft hover:text-ink'
                 }`}
               >
                 <Database className="w-4 h-4" />
-                Audit Logs
+                Log Audit
               </button>
             </div>
 
@@ -243,9 +243,9 @@ export default function AdminDashboard() {
           {/* RULES MANAGEMENT */}
           {activeTab === 'rules' && (
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
-              <div className="bg-gray-50 border border-gray-200 p-6 rounded-2xl space-y-4">
-                <h4 className="font-bold text-gray-900 text-xs uppercase tracking-wider flex items-center gap-2">
-                  <Plus className="w-4 h-4 text-[rgb(34_72_19)]" />
+              <div className="bg-bg-soft border border-green-200 p-6 rounded-[20px] space-y-4">
+                <h4 className="font-semibold text-ink text-[13px] uppercase tracking-wider flex items-center gap-2">
+                  <Plus className="w-4 h-4 text-green-800" />
                   Tambah Aturan Baru
                 </h4>
 
@@ -255,9 +255,9 @@ export default function AdminDashboard() {
                   </Alert>
                 )}
 
-                <form onSubmit={handleAddRule} className="space-y-4 text-sm">
+                <form onSubmit={handleAddRule} className="space-y-4 text-[15px]">
                   <div className="space-y-2">
-                    <label htmlFor="category-select" className="text-xs font-bold text-gray-500 uppercase tracking-wider block">Kategori</label>
+                    <label htmlFor="category-select" className="text-[13px] font-semibold text-ink-soft uppercase tracking-wider block">Kategori</label>
                     <select
                       id="category-select"
                       value={category}
@@ -274,10 +274,11 @@ export default function AdminDashboard() {
 
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
-                      <label className="text-xs font-bold text-gray-500 uppercase tracking-wider block">
+                      <label htmlFor="min-duration" className="text-[13px] font-semibold text-ink-soft uppercase tracking-wider block">
                         Durasi Min {category === 'Competition' ? '(Level)' : '(Jam)'}
                       </label>
                       <Input
+                        id="min-duration"
                         type="number"
                         placeholder="Min"
                         value={minDuration}
@@ -285,25 +286,26 @@ export default function AdminDashboard() {
                       />
                     </div>
                     <div className="space-y-2">
-                      <label className="text-xs font-bold text-gray-500 uppercase tracking-wider block">
-                        Durasi Max {category === 'Competition' ? '(Level)' : '(Jam)'}
+                      <label htmlFor="max-duration" className="text-[13px] font-semibold text-ink-soft uppercase tracking-wider block">
+                        Durasi Maks {category === 'Competition' ? '(Level)' : '(Jam)'}
                       </label>
                       <Input
+                        id="max-duration"
                         type="number"
-                        placeholder="Max"
+                        placeholder="Maks"
                         value={maxDuration}
                         onChange={(e) => setMaxDuration(e.target.value)}
                       />
                     </div>
                   </div>
                   {category === 'Competition' && (
-                    <p className="text-xs text-gray-500 italic font-medium">
+                    <p className="text-[13px] text-ink-soft italic font-medium">
                       * Untuk Kompetisi: 1 = Lokal, 2 = Nasional, 3 = Internasional.
                     </p>
                   )}
 
                   <div className="space-y-2">
-                    <label htmlFor="weight-input" className="text-xs font-bold text-gray-500 uppercase tracking-wider block">Rekomendasi Bobot</label>
+                    <label htmlFor="weight-input" className="text-[13px] font-semibold text-ink-soft uppercase tracking-wider block">Rekomendasi Bobot</label>
                     <Input
                       id="weight-input"
                       type="number"
@@ -317,8 +319,9 @@ export default function AdminDashboard() {
                   </div>
 
                   <div className="space-y-2">
-                    <label className="text-xs font-bold text-gray-500 uppercase tracking-wider block">Deskripsi Aturan</label>
+                    <label htmlFor="rule-description" className="text-[13px] font-semibold text-ink-soft uppercase tracking-wider block">Deskripsi Aturan</label>
                     <textarea
+                      id="rule-description"
                       placeholder="Contoh: Kompetisi tingkat nasional mendapat bobot 2."
                       value={description}
                       onChange={(e) => setDescription(e.target.value)}
@@ -338,11 +341,11 @@ export default function AdminDashboard() {
                 </form>
               </div>
 
-              <div className="lg:col-span-2 bg-white border border-gray-200 p-6 rounded-2xl overflow-x-auto shadow-sm">
-                <h4 className="font-bold text-gray-900 text-xs uppercase tracking-wider mb-4">Daftar Aturan Pembobotan</h4>
-                <table className="w-full text-left text-xs border-collapse">
+              <div className="lg:col-span-2 bg-white border border-green-200 p-6 rounded-[20px] overflow-x-auto shadow-soft-sm">
+                <h4 className="font-semibold text-ink text-[13px] uppercase tracking-wider mb-4">Daftar Aturan Pembobotan</h4>
+                <table className="w-full text-left text-[13px] border-collapse">
                   <thead>
-                    <tr className="border-b border-gray-100 text-gray-400 font-bold uppercase tracking-wider">
+                    <tr className="border-b border-line text-ink-soft font-semibold uppercase tracking-wider text-[12px]">
                       <th className="py-3">Kategori</th>
                       <th className="py-3">Parameter</th>
                       <th className="py-3 text-center">Bobot</th>
@@ -351,27 +354,27 @@ export default function AdminDashboard() {
                       <th className="py-3 text-right">Aksi</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-100 text-gray-700 font-medium">
+                  <tbody className="divide-y divide-line text-ink font-medium">
                     {weightRules.map(rule => (
-                      <tr key={rule.id} className="hover:bg-gray-50/50 transition-colors">
-                        <td className="py-3 font-bold text-gray-900">
+                      <tr key={rule.id} className="hover:bg-bg-soft transition-colors">
+                        <td className="py-3 font-semibold text-ink">
                           <Badge variant="uinsu">{rule.category}</Badge>
                         </td>
-                        <td className="py-3 font-mono text-[10px] text-gray-500">
+                        <td className="py-3 font-mono text-[12px] text-ink-soft">
                           {rule.category === 'Competition' ? (
                             rule.min_duration === 1 ? 'Lokal' : rule.min_duration === 2 ? 'Nasional' : 'Internasional'
                           ) : (
                             `${rule.min_duration || 0} s/d ${rule.max_duration || '∞'} jam`
                           )}
                         </td>
-                        <td className="py-3 text-center font-black text-gray-900 text-sm">{rule.weight}</td>
-                        <td className="py-3 text-gray-500 max-w-[150px] truncate hidden md:table-cell" title={rule.description || ''}>
+                        <td className="py-3 text-center font-semibold text-ink text-[14px]">{rule.weight}</td>
+                        <td className="py-3 text-ink-soft max-w-[150px] truncate hidden md:table-cell" title={rule.description || ''}>
                           {rule.description || '-'}
                         </td>
                         <td className="py-3 text-center">
                           <button
                             onClick={() => toggleRuleActive(rule.id, rule.is_active)}
-                            className={`p-1 rounded-lg transition-all cursor-pointer ${rule.is_active ? 'text-green-700 hover:text-green-800' : 'text-gray-400 hover:text-gray-500'}`}
+                            className={`w-9 h-9 flex items-center justify-center rounded-full transition-all cursor-pointer ${rule.is_active ? 'text-green-700 hover:text-green-800' : 'text-ink-soft/70 hover:text-ink-soft'}`}
                             title={rule.is_active ? 'Nonaktifkan' : 'Aktifkan'}
                           >
                             {rule.is_active ? <ToggleRight className="w-7 h-7" /> : <ToggleLeft className="w-7 h-7" />}
@@ -380,7 +383,7 @@ export default function AdminDashboard() {
                         <td className="py-3 text-right">
                           <button
                             onClick={() => deleteRule(rule.id)}
-                            className="p-2 hover:bg-red-50 border border-transparent hover:border-red-100 text-gray-400 hover:text-red-600 rounded-lg transition-all cursor-pointer"
+                            className="w-9 h-9 flex items-center justify-center hover:bg-red-50 border border-transparent hover:border-red-200 text-ink-soft/70 hover:text-red-600 rounded-full transition-all cursor-pointer"
                             title="Hapus Aturan"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -397,38 +400,38 @@ export default function AdminDashboard() {
           {/* SYSTEM CERTIFICATES VIEW */}
           {activeTab === 'certs' && (
             allCertificates.length === 0 ? (
-              <div className="text-center py-20 text-gray-400 text-sm font-semibold">
+              <div className="text-center py-20 text-ink-soft text-[15px] font-semibold">
                 Belum ada sertifikat diunggah di sistem.
               </div>
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs border-collapse">
+                <table className="w-full text-left text-[13px] border-collapse">
                   <thead>
-                    <tr className="border-b border-gray-100 text-gray-400 font-bold uppercase tracking-wider">
+                    <tr className="border-b border-line text-ink-soft font-semibold uppercase tracking-wider text-[12px]">
                       <th className="py-3 px-2">ID</th>
                       <th className="py-3 px-2">Nama Berkas</th>
-                      <th className="py-3 px-2">Kategori AI</th>
+                      <th className="py-3 px-2">Kategori</th>
                       <th className="py-3 px-2 text-center">Bobot Akhir</th>
                       <th className="py-3 px-2 text-center">Status</th>
                       <th className="py-3 px-2 text-right">Tanggal Unggah</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-100 text-gray-700 font-medium">
+                  <tbody className="divide-y divide-line text-ink font-medium">
                     {allCertificates.map(cert => (
-                      <tr key={cert.id} className="hover:bg-gray-50/50 transition-colors">
-                        <td className="py-4 px-2 font-mono text-[9px] text-gray-400">{cert.id.substring(0, 8)}...</td>
+                      <tr key={cert.id} className="hover:bg-bg-soft transition-colors">
+                        <td className="py-4 px-2 font-mono text-[12px] text-ink-soft">{cert.id.substring(0, 8)}...</td>
                         <td className="py-4 px-2">
-                          <p className="font-bold text-gray-900 truncate max-w-[200px]">{cert.title || cert.file_name}</p>
-                          <span className="text-[9px] text-gray-400 block mt-0.5">{cert.file_name}</span>
+                          <p className="font-semibold text-ink truncate max-w-[200px]">{cert.title || cert.file_name}</p>
+                          <span className="text-[12px] text-ink-soft block mt-0.5">{cert.file_name}</span>
                         </td>
                         <td className="py-4 px-2">
                           {cert.category ? (
                             <Badge variant="uinsu" size="sm">{cert.category}</Badge>
                           ) : (
-                            <span className="text-gray-400">Belum Terdeteksi</span>
+                            <span className="text-ink-soft/70">Belum Terdeteksi</span>
                           )}
                         </td>
-                        <td className="py-4 px-2 text-center font-black text-gray-900">
+                        <td className="py-4 px-2 text-center font-semibold text-ink">
                           {cert.status === 'approved' ? cert.final_weight : '-'}
                         </td>
                         <td className="py-4 px-2 text-center">
@@ -439,10 +442,16 @@ export default function AdminDashboard() {
                             : cert.status === 'processing' ? 'info'
                             : 'default'
                           } size="sm">
-                            {cert.status}
+                            {cert.status === 'approved' ? 'Disetujui'
+                              : cert.status === 'rejected' ? 'Ditolak'
+                              : cert.status === 'waiting_review' ? 'Menunggu Dosen'
+                              : cert.status === 'processing' ? 'Diproses'
+                              : cert.status === 'ai_completed' ? 'Rekomendasi Siap'
+                              : cert.status === 'failed' ? 'Gagal'
+                              : 'Mengantri'}
                           </Badge>
                         </td>
-                        <td className="py-4 px-2 text-right text-gray-400 text-[10px]">
+                        <td className="py-4 px-2 text-right text-ink-soft text-[13px]">
                           {new Date(cert.created_at).toLocaleString('id-ID')}
                         </td>
                       </tr>
@@ -456,25 +465,25 @@ export default function AdminDashboard() {
           {/* AUDIT LOGS */}
           {activeTab === 'logs' && (
             auditLogs.length === 0 ? (
-              <div className="text-center py-20 text-gray-400 text-sm font-semibold">
+              <div className="text-center py-20 text-ink-soft text-[15px] font-semibold">
                 Belum ada log aktivitas yang tercatat.
               </div>
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs border-collapse">
+                <table className="w-full text-left text-[13px] border-collapse">
                   <thead>
-                    <tr className="border-b border-gray-100 text-gray-400 font-bold uppercase tracking-wider">
+                    <tr className="border-b border-line text-ink-soft font-semibold uppercase tracking-wider text-[12px]">
                       <th className="py-3 px-2">Waktu</th>
                       <th className="py-3 px-2">Aksi</th>
                       <th className="py-3 px-2">Entitas</th>
                       <th className="py-3 px-2 hidden md:table-cell">Detail Perubahan</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-100 text-gray-700 font-mono text-[10px]">
+                  <tbody className="divide-y divide-line text-ink font-mono text-[12px]">
                     {auditLogs.map(log => (
-                      <tr key={log.id} className="hover:bg-gray-50/50 transition-colors">
-                        <td className="py-3.5 px-2 text-gray-400">{new Date(log.created_at).toLocaleString('id-ID')}</td>
-                        <td className="py-3.5 px-2 font-bold">
+                      <tr key={log.id} className="hover:bg-bg-soft transition-colors">
+                        <td className="py-3.5 px-2 text-ink-soft/70">{new Date(log.created_at).toLocaleString('id-ID')}</td>
+                        <td className="py-3.5 px-2 font-semibold">
                           <Badge variant={
                             log.action.includes('UPLOAD') ? 'info'
                             : log.action.includes('APPROVED') ? 'success'
@@ -484,8 +493,8 @@ export default function AdminDashboard() {
                             {log.action}
                           </Badge>
                         </td>
-                        <td className="py-3.5 px-2 text-gray-500">{log.entity} ({log.entity_id?.substring(0, 8)})</td>
-                        <td className="py-3.5 px-2 max-w-[300px] truncate text-gray-400 hidden md:table-cell">
+                        <td className="py-3.5 px-2 text-ink-soft">{log.entity} ({log.entity_id?.substring(0, 8)})</td>
+                        <td className="py-3.5 px-2 max-w-[300px] truncate text-ink-soft/70 hidden md:table-cell">
                           {log.new_data ? JSON.stringify(log.new_data) : '-'}
                         </td>
                       </tr>

@@ -159,30 +159,30 @@ export function AdvisorCard({ onSelectionChange }: AdvisorCardProps) {
 
   if (loading) {
     return (
-      <div className="bg-white border border-gray-100 rounded-3xl p-6 shadow-sm animate-pulse space-y-4">
-        <div className="h-6 w-1/3 bg-gray-200 rounded-md" />
+      <div className="bg-white border border-green-200 rounded-[20px] p-6 shadow-soft-sm animate-pulse space-y-4">
+        <div className="h-6 w-1/3 bg-green-200 rounded-[8px]" />
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="h-20 bg-gray-150 rounded-2xl" />
-          <div className="h-20 bg-gray-150 rounded-2xl" />
+          <div className="h-20 bg-green-100 rounded-[20px]" />
+          <div className="h-20 bg-green-100 rounded-[20px]" />
         </div>
       </div>
     );
   }
 
   return (
-    <div className="bg-white border border-gray-100 rounded-3xl p-6 shadow-sm shadow-[rgb(34_72_19)]/5 space-y-6">
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 border-b border-gray-100 pb-4">
+    <div className="bg-white border border-green-200 rounded-[20px] p-6 shadow-soft-sm space-y-6">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 border-b border-line pb-4">
         <div>
-          <h3 className="text-lg font-black text-gray-900 flex items-center gap-2">
-            <Shield className="w-5 h-5 text-[rgb(34_72_19)]" />
+          <h3 className="text-lg font-semibold text-ink flex items-center gap-2">
+            <Shield className="w-5 h-5 text-green-800" />
             Dosen Pembimbing Akademik
           </h3>
-          <p className="text-xs text-gray-500 mt-0.5">
+          <p className="text-[14px] text-ink-soft mt-0.5">
             Daftar dosen pembimbing Anda. Centang dosen tujuan untuk pengajuan review sertifikat berikutnya.
           </p>
         </div>
         {!advisors[1] && (
-          <span className="text-xs font-bold text-amber-600 bg-amber-50 px-3 py-1 rounded-full flex items-center gap-1">
+          <span className="text-[13px] font-semibold text-ink bg-gold/10 border border-gold/30 px-3 py-1 rounded-full flex items-center gap-1">
             <AlertCircle className="w-3.5 h-3.5" />
             Lengkapi Pembimbing
           </span>
@@ -190,7 +190,7 @@ export function AdvisorCard({ onSelectionChange }: AdvisorCardProps) {
       </div>
 
       {error && (
-        <div className="bg-red-50 text-red-600 p-3.5 rounded-xl text-sm flex items-start gap-2 border border-red-100 animate-shake">
+        <div className="bg-red-50 text-red-600 p-3.5 rounded-[14px] text-[14px] flex items-start gap-2 border border-red-200 animate-shake">
           <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" />
           <span className="flex-1 font-semibold">{error}</span>
           <button onClick={() => setError(null)} className="text-red-400 hover:text-red-600 cursor-pointer">
@@ -201,10 +201,10 @@ export function AdvisorCard({ onSelectionChange }: AdvisorCardProps) {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* Advisor Slot 1 */}
-        <div className={`p-5 rounded-2xl border transition-all ${
-          editingSlot === 1 
-            ? 'border-[rgb(34_72_19)] bg-[rgb(241_246_249)]/30' 
-            : 'border-gray-100 bg-gray-50/50'
+        <div className={`p-5 rounded-[20px] border transition-all ${
+          editingSlot === 1
+            ? 'border-green-800 bg-green-100/30'
+            : 'border-line bg-bg-soft'
         }`}>
           {editingSlot === 1 ? (
             <div className="space-y-4">
@@ -231,21 +231,21 @@ export function AdvisorCard({ onSelectionChange }: AdvisorCardProps) {
                   checked={targets[1]}
                   disabled={!advisors[1]}
                   onChange={() => handleTargetChange(1)}
-                  className="w-5 h-5 rounded-lg border-gray-300 text-[rgb(34_72_19)] focus:ring-[rgb(34_72_19)]/20 cursor-pointer"
+                  className="w-5 h-5 rounded-[10px] border-green-200 text-green-800 focus:ring-green-800/20 cursor-pointer"
                 />
                 <div className="flex gap-3 items-center">
-                  <div className="w-10 h-10 rounded-full bg-[rgb(232_245_233)] flex items-center justify-center text-[rgb(34_72_19)] shrink-0">
+                  <div className="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center text-green-800 shrink-0">
                     <User className="w-5 h-5" />
                   </div>
                   <div>
-                    <span className="text-[10px] uppercase tracking-wider font-extrabold text-[rgb(34_72_19)] block">
+                    <span className="text-[12px] uppercase tracking-wider font-semibold text-green-800 block">
                       Pembimbing 1
                     </span>
-                    <h4 className="text-sm font-bold text-gray-900">
+                    <h4 className="text-[15px] font-semibold text-ink">
                       {advisors[1] ? advisors[1].full_name : 'Belum Ditentukan'}
                     </h4>
                     {advisors[1] && (
-                      <p className="text-xs text-gray-500">NIDN: {advisors[1].lecturer_number}</p>
+                      <p className="text-[13px] text-ink-soft">NIDN: {advisors[1].lecturer_number}</p>
                     )}
                   </div>
                 </div>
@@ -253,7 +253,7 @@ export function AdvisorCard({ onSelectionChange }: AdvisorCardProps) {
               <button
                 type="button"
                 onClick={() => handleStartEdit(1)}
-                className="p-1.5 hover:bg-gray-200/50 rounded-lg text-gray-500 hover:text-gray-900 transition-colors cursor-pointer"
+                className="w-9 h-9 flex items-center justify-center hover:bg-green-100 rounded-full text-ink-soft hover:text-green-800 transition-colors cursor-pointer"
               >
                 <Edit2 className="w-4 h-4" />
               </button>
@@ -262,10 +262,10 @@ export function AdvisorCard({ onSelectionChange }: AdvisorCardProps) {
         </div>
 
         {/* Advisor Slot 2 */}
-        <div className={`p-5 rounded-2xl border transition-all ${
-          editingSlot === 2 
-            ? 'border-[rgb(34_72_19)] bg-[rgb(241_246_249)]/30' 
-            : 'border-gray-100 bg-gray-50/50'
+        <div className={`p-5 rounded-[20px] border transition-all ${
+          editingSlot === 2
+            ? 'border-green-800 bg-green-100/30'
+            : 'border-line bg-bg-soft'
         }`}>
           {editingSlot === 2 ? (
             <div className="space-y-4">
@@ -291,21 +291,21 @@ export function AdvisorCard({ onSelectionChange }: AdvisorCardProps) {
                   checked={targets[2]}
                   disabled={!advisors[2]}
                   onChange={() => handleTargetChange(2)}
-                  className="w-5 h-5 rounded-lg border-gray-300 text-[rgb(34_72_19)] focus:ring-[rgb(34_72_19)]/20 cursor-pointer"
+                  className="w-5 h-5 rounded-[10px] border-green-200 text-green-800 focus:ring-green-800/20 cursor-pointer"
                 />
                 <div className="flex gap-3 items-center">
-                  <div className="w-10 h-10 rounded-full bg-[rgb(232_245_233)] flex items-center justify-center text-[rgb(34_72_19)] shrink-0">
+                  <div className="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center text-green-800 shrink-0">
                     <User className="w-5 h-5" />
                   </div>
                   <div>
-                    <span className="text-[10px] uppercase tracking-wider font-extrabold text-[rgb(34_72_19)] block">
+                    <span className="text-[12px] uppercase tracking-wider font-semibold text-green-800 block">
                       Pembimbing 2
                     </span>
-                    <h4 className="text-sm font-bold text-gray-900">
+                    <h4 className="text-[15px] font-semibold text-ink">
                       {advisors[2] ? advisors[2].full_name : 'Belum Ditentukan'}
                     </h4>
                     {advisors[2] && (
-                      <p className="text-xs text-gray-500">NIDN: {advisors[2].lecturer_number}</p>
+                      <p className="text-[13px] text-ink-soft">NIDN: {advisors[2].lecturer_number}</p>
                     )}
                   </div>
                 </div>
@@ -313,7 +313,7 @@ export function AdvisorCard({ onSelectionChange }: AdvisorCardProps) {
               <button
                 type="button"
                 onClick={() => handleStartEdit(2)}
-                className="p-1.5 hover:bg-gray-200/50 rounded-lg text-gray-500 hover:text-gray-900 transition-colors cursor-pointer"
+                className="w-9 h-9 flex items-center justify-center hover:bg-green-100 rounded-full text-ink-soft hover:text-green-800 transition-colors cursor-pointer"
               >
                 <Edit2 className="w-4 h-4" />
               </button>
@@ -323,10 +323,10 @@ export function AdvisorCard({ onSelectionChange }: AdvisorCardProps) {
       </div>
 
       {advisors[1] && (
-        <div className="bg-[rgb(241_246_249)]/50 p-4 rounded-2xl flex items-start gap-2.5 border border-[rgb(34_72_19)]/10">
-          <CheckCircle2 className="w-5 h-5 text-[rgb(34_72_19)] shrink-0 mt-0.5" />
-          <div className="text-xs text-[rgb(34_72_19)] leading-relaxed font-semibold">
-            Sertifikat yang di-upload berikutnya akan dikirim ke:{' '}
+        <div className="bg-green-100/50 p-4 rounded-[20px] flex items-start gap-2.5 border border-green-800/10">
+          <CheckCircle2 className="w-5 h-5 text-green-800 shrink-0 mt-0.5" />
+          <div className="text-[13px] text-green-800 leading-relaxed font-semibold">
+            Sertifikat yang diunggah berikutnya akan dikirim ke:{' '}
             <strong className="underline">
               {[
                 targets[1] && advisors[1]?.full_name,

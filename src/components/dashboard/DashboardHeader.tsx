@@ -3,8 +3,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Award, Bell, LogOut, User, CheckCheck } from 'lucide-react';
+import { Bell, LogOut, User, CheckCheck } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
+import { BrandMark } from '@/components/ui';
 import type { Notification, Profile } from '@/types/database';
 
 export interface DashboardHeaderProps {
@@ -80,100 +81,90 @@ export function DashboardHeader({
   const unread = notifications.filter(n => !n.is_read).length;
 
   return (
-    <header className="sticky top-0 z-40 glass border-b border-gray-200/60 shadow-sm">
+    <header className="sticky top-0 z-40 glass shadow-soft-sm">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <Link href="/" className="flex items-center gap-3 group">
-            <div className="relative">
-              <div className="absolute inset-0 bg-[rgb(34_72_19)] rounded-xl blur-md opacity-30 group-hover:opacity-50 transition-opacity" />
-              <div className="relative w-10 h-10 rounded-xl bg-gradient-to-br from-[rgb(34_72_19)] to-[rgb(76_175_80)] flex items-center justify-center shadow-lg">
-                <Award className="w-5 h-5 text-white" />
-              </div>
-            </div>
+            <BrandMark />
             <div className="hidden sm:block">
               <div className="flex items-center gap-2">
-                <span className="text-lg font-black text-gray-900 leading-none">
-                  Certi<span className="text-[rgb(34_72_19)]">AI</span>
+                <span className="text-lg font-display font-semibold text-green-950 leading-none">
+                  Certi<span className="text-green-700">AI</span>
                 </span>
-                <span className="text-[8px] font-bold px-1.5 py-0.5 rounded bg-[rgb(232_245_233)] text-[rgb(34_72_19)] border border-[rgb(76_175_80)]/30 uppercase tracking-widest">
+                <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-green-100 text-green-800 border border-green-200 uppercase tracking-widest">
                   UINSU
                 </span>
               </div>
-              <p className="text-[10px] text-gray-500 font-bold uppercase tracking-wider mt-1">
+              <p className="text-[12px] text-ink-soft font-medium uppercase tracking-wider mt-1">
                 {roleLabel}
               </p>
             </div>
           </Link>
-          <span className="hidden lg:block text-sm font-bold text-gray-900">{title}</span>
+          <span className="hidden lg:block text-[15px] font-semibold text-ink">{title}</span>
         </div>
 
         <div className="flex items-center gap-3">
           {showNotifications && (
             <div className="relative" ref={notifRef}>
               <button
+                type="button"
                 onClick={() => setShowNotif(!showNotif)}
                 aria-label="Notifikasi"
                 aria-expanded={showNotif}
-                className="p-2.5 rounded-xl bg-white border border-gray-200 text-gray-500 hover:text-[rgb(34_72_19)] hover:border-gray-300 transition-all relative cursor-pointer"
+                className="p-2.5 rounded-full bg-white border border-line text-ink-soft hover:text-green-800 hover:border-green-200 transition-all relative cursor-pointer"
               >
                 <Bell className="w-5 h-5" />
                 {unread > 0 && (
-                  <span className="absolute -top-1 -right-1 w-4.5 h-4.5 rounded-full bg-red-500 text-[9px] font-bold text-white flex items-center justify-center animate-pulse">
+                  <span className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-red-500 text-[11px] font-semibold text-white flex items-center justify-center">
                     {unread}
                   </span>
                 )}
               </button>
 
               {showNotif && (
-                <div className="absolute right-0 mt-3 w-80 md:w-96 bg-white border border-gray-200 rounded-2xl p-4 shadow-xl z-50 animate-fade-in-scale">
-                  <div className="flex items-center justify-between border-b border-gray-100 pb-2.5 mb-3">
-                    <h3 className="font-bold text-xs text-gray-900 uppercase tracking-wider">Notifikasi</h3>
+                <div className="absolute right-0 mt-3 w-80 md:w-96 bg-white border border-green-200 rounded-[20px] p-4 shadow-soft z-50 animate-fade-in-scale">
+                  <div className="flex items-center justify-between border-b border-line pb-2.5 mb-3">
+                    <h3 className="font-display font-semibold text-[15px] text-green-950">Notifikasi</h3>
                     {unread > 0 && (
                       <button
+                        type="button"
                         onClick={markAllRead}
-                        className="text-[10px] text-[rgb(34_72_19)] hover:text-[rgb(27_54_15)] font-bold inline-flex items-center gap-1"
+                        className="text-[13px] text-green-700 hover:text-green-800 font-semibold inline-flex items-center gap-1"
                       >
-                        <CheckCheck className="w-3.5 h-3.5" />
+                        <CheckCheck className="w-4 h-4" />
                         Tandai semua dibaca
                       </button>
                     )}
                   </div>
                   <div className="max-h-60 overflow-y-auto space-y-2 pr-1">
                     {notifications.length === 0 ? (
-                      <p className="text-xs text-gray-400 py-6 text-center">Tidak ada notifikasi.</p>
+                      <p className="text-[14px] text-ink-soft py-6 text-center">Tidak ada notifikasi.</p>
                     ) : (
                       notifications.map(notif => (
-                        <div
+                        <button
                           key={notif.id}
+                          type="button"
                           onClick={() => !notif.is_read && markRead(notif.id)}
-                          onKeyDown={(e) => {
-                            if (e.key === 'Enter' || e.key === ' ') {
-                              e.preventDefault();
-                              !notif.is_read && markRead(notif.id);
-                            }
-                          }}
-                          tabIndex={0}
-                          role="button"
-                          className={`p-3 rounded-xl border text-xs cursor-pointer transition-all ${
+                          className={`w-full text-left p-3 rounded-[12px] border text-[14px] cursor-pointer transition-all ${
                             notif.is_read
-                              ? 'bg-gray-50/50 border-gray-100 text-gray-500'
-                              : 'bg-[rgb(232_245_233)]/30 border-[rgb(76_175_80)]/20 text-gray-800 shadow-sm'
+                              ? 'bg-bg-soft border-line text-ink-soft'
+                              : 'bg-green-100/40 border-green-200 text-ink shadow-soft-sm'
                           }`}
                         >
                           <div className="flex items-start justify-between gap-1">
-                            <span className="font-bold text-gray-900">{notif.title}</span>
+                            <span className="font-semibold text-ink">{notif.title}</span>
                             {!notif.is_read && (
-                              <span className="w-1.5 h-1.5 rounded-full bg-[rgb(34_72_19)] flex-shrink-0 mt-1" />
+                              <span className="w-1.5 h-1.5 rounded-full bg-green-700 flex-shrink-0 mt-1" />
                             )}
                           </div>
-                          <p className="text-gray-500 mt-1 text-[11px] leading-relaxed">{notif.message}</p>
-                          <span className="text-[9px] text-gray-400 block mt-2 font-medium">
+                          <p className="text-ink-soft mt-1 text-[13px] leading-relaxed">{notif.message}</p>
+                          <span className="text-[12px] text-ink-soft/70 block mt-2 font-medium">
                             {new Date(notif.created_at).toLocaleTimeString([], {
                               hour: '2-digit',
                               minute: '2-digit',
                             })}
                           </span>
-                        </div>
+                        </button>
                       ))
                     )}
                   </div>
@@ -182,25 +173,26 @@ export function DashboardHeader({
             </div>
           )}
 
-          <div className="hidden sm:flex items-center gap-3 pl-4 border-l border-gray-200">
-            <div className="w-9 h-9 rounded-full bg-[rgb(232_245_233)] flex items-center justify-center text-[rgb(34_72_19)]">
-              <User className="w-4.5 h-4.5" />
+          <div className="hidden sm:flex items-center gap-3 pl-4 border-l border-line">
+            <div className="w-9 h-9 rounded-full bg-green-100 flex items-center justify-center text-green-700">
+              <User className="w-4 h-4" />
             </div>
             <div className="text-left">
-              <p className="text-xs font-bold text-gray-900 leading-tight">{profile?.full_name}</p>
-              <p className="text-[10px] text-gray-400 font-bold">
+              <p className="text-[14px] font-semibold text-ink leading-tight">{profile?.full_name}</p>
+              <p className="text-[12px] text-ink-soft font-medium">
                 {profile?.student_number || profile?.lecturer_number || profile?.role}
               </p>
             </div>
           </div>
 
           <button
+            type="button"
             onClick={handleLogout}
-            className="p-2.5 rounded-xl bg-white border border-gray-200 text-gray-500 hover:text-red-600 hover:border-red-200 hover:bg-red-50/30 transition-all flex items-center justify-center cursor-pointer"
+            className="p-2.5 rounded-full bg-white border border-line text-ink-soft hover:text-red-600 hover:border-red-200 hover:bg-red-50 transition-all flex items-center justify-center cursor-pointer"
             title="Keluar"
             aria-label="Keluar"
           >
-            <LogOut className="w-4.5 h-4.5" />
+            <LogOut className="w-4 h-4" />
           </button>
         </div>
       </div>

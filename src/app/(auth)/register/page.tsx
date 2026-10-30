@@ -13,10 +13,10 @@ const RoleButton = ({ activeRole, label, icon: Icon, onClick, currentRole }: { a
   <button
     type="button"
     onClick={onClick}
-    className={`flex-1 py-2.5 rounded-lg font-semibold text-sm transition-all duration-200 cursor-pointer ${
+    className={`flex-1 min-h-[44px] py-2.5 rounded-[10px] font-semibold text-[15px] transition-all duration-200 cursor-pointer ${
       activeRole === currentRole
-        ? 'bg-[rgb(34_72_19)] text-white shadow-sm'
-        : 'text-gray-500 hover:text-gray-700'
+        ? 'bg-green-800 text-white shadow-soft-sm'
+        : 'text-ink-soft hover:text-ink'
     }`}
   >
     <span className="inline-flex items-center gap-1.5">
@@ -110,27 +110,27 @@ export default function RegisterPage() {
       subtitle={
         role === 'student'
           ? 'Buat akun mahasiswa untuk mengupload sertifikat kegiatan dan memantau status verifikasi.'
-          : 'Buat akun dosen untuk mereview dan memverifikasi sertifikat yang telah dianalisis AI.'
+          : 'Buat akun dosen untuk meninjau dan memverifikasi sertifikat yang telah dibaca sistem.'
       }
     >
-      <div className="bg-white rounded-3xl shadow-xl shadow-[rgb(34_72_19)]/10 border border-gray-100 p-8 space-y-6">
+      <div className="bg-white rounded-[20px] shadow-soft border border-green-200 p-8 space-y-6">
         {success ? (
           <div className="text-center py-12 space-y-4 animate-fade-in-scale">
-            <div className="w-20 h-20 rounded-full bg-[rgb(232_245_233)] flex items-center justify-center mx-auto">
-              <CheckCircle2 className="w-10 h-10 text-[rgb(34_72_19)]" />
+            <div className="w-20 h-20 rounded-full bg-green-100 flex items-center justify-center mx-auto">
+              <CheckCircle2 className="w-10 h-10 text-green-700" />
             </div>
-            <h3 className="text-2xl font-black text-gray-900">Pendaftaran Berhasil!</h3>
-            <p className="text-gray-500 text-sm">
-              Akun Anda telah dibuat. Mengarahkan ke halaman login...
+            <h3 className="text-2xl font-display font-semibold text-green-950">Pendaftaran Berhasil!</h3>
+            <p className="text-ink-soft text-[15px]">
+              Akun Anda telah dibuat. Mengarahkan ke halaman masuk...
             </p>
           </div>
         ) : (
           <div className="space-y-6">
             <div className="text-center">
-              <h2 className="text-2xl font-black text-gray-900">
+              <h2 className="text-2xl font-display font-semibold text-green-950">
                 {role === 'student' ? 'Daftar sebagai Mahasiswa' : 'Daftar sebagai Dosen'}
               </h2>
-              <p className="text-gray-500 text-sm mt-1">Isi data untuk membuat akun baru</p>
+              <p className="text-ink-soft text-[15px] mt-1">Isi data untuk membuat akun baru</p>
             </div>
 
             <form onSubmit={handleRegister} className="space-y-5">
@@ -141,7 +141,7 @@ export default function RegisterPage() {
               )}
 
               {/* Role Tabs */}
-              <div className="flex p-1 bg-gray-100 rounded-xl">
+              <div className="flex p-1 bg-green-100 rounded-[14px]">
                 <RoleButton activeRole="student" label="Mahasiswa" icon={GraduationCap} onClick={() => setRole('student')} currentRole={role} />
                 <RoleButton activeRole="lecturer" label="Dosen" icon={BookOpen} onClick={() => setRole('lecturer')} currentRole={role} />
               </div>
@@ -198,14 +198,14 @@ export default function RegisterPage() {
 
               <Input
                 type="password"
-                label="Password"
+                label="Kata Sandi"
                 placeholder="Min. 6 karakter"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 icon={<Lock className="w-5 h-5" />}
                 required
                 autoComplete="new-password"
-                hint="Gunakan password minimal 6 karakter"
+                hint="Gunakan kata sandi minimal 6 karakter"
               />
 
               <Button type="submit" fullWidth loading={loading} size="lg">
@@ -213,10 +213,10 @@ export default function RegisterPage() {
               </Button>
             </form>
 
-            <div className="text-center pt-2 border-t border-gray-100">
-              <p className="text-gray-600 text-sm">
+            <div className="text-center pt-2 border-t border-line">
+              <p className="text-ink-soft text-[15px]">
                 Sudah punya akun?{' '}
-                <Link href="/login" className="text-[rgb(34_72_19)] font-bold hover:text-[rgb(27_54_15)] transition-colors">
+                <Link href="/login" className="text-green-700 font-semibold hover:text-green-800 transition-colors">
                   Masuk di sini
                 </Link>
               </p>

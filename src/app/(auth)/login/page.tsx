@@ -61,12 +61,12 @@ export default function LoginPage() {
           <span className="text-gradient">sertifikat mahasiswa</span>
         </>
       }
-      subtitle="Login sebagai mahasiswa untuk upload, atau sebagai dosen untuk mereview sertifikat yang telah dianalisis AI."
+      subtitle="Masuk sebagai mahasiswa untuk mengunggah, atau sebagai dosen untuk meninjau sertifikat yang telah dibaca sistem."
     >
-      <div className="bg-white rounded-3xl shadow-xl shadow-[rgb(34_72_19)]/10 border border-gray-100 p-8 space-y-6">
+      <div className="bg-white rounded-[20px] shadow-soft border border-green-200 p-8 space-y-6">
         <div className="text-center">
-          <h2 className="text-2xl font-black text-gray-900">Masuk ke Akun</h2>
-          <p className="text-gray-500 text-sm mt-1">Gunakan kredensial yang sudah didaftarkan</p>
+          <h2 className="text-2xl font-display font-semibold text-green-950">Masuk ke Akun</h2>
+          <p className="text-ink-soft text-[15px] mt-1">Gunakan kredensial yang sudah didaftarkan</p>
         </div>
 
         <form onSubmit={handleLogin} className="space-y-5">
@@ -89,7 +89,7 @@ export default function LoginPage() {
 
           <Input
             type="password"
-            label="Password"
+            label="Kata Sandi"
             placeholder="••••••••"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
@@ -110,10 +110,10 @@ export default function LoginPage() {
           </Button>
         </form>
 
-        <div className="text-center pt-2 border-t border-gray-100">
-          <p className="text-gray-600 text-sm">
+        <div className="text-center pt-2 border-t border-line">
+          <p className="text-ink-soft text-[15px]">
             Belum punya akun?{' '}
-            <Link href="/register" className="text-[rgb(34_72_19)] font-bold hover:text-[rgb(27_54_15)] transition-colors">
+            <Link href="/register" className="text-green-700 font-semibold hover:text-green-800 transition-colors">
               Daftar sekarang
             </Link>
           </p>

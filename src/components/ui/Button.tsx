@@ -22,26 +22,26 @@ export function Button({
   disabled,
   ...props
 }: ButtonProps) {
-  const baseClasses = 'inline-flex items-center justify-center gap-2 font-semibold rounded-xl transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 active:scale-95';
-  
+  const baseClasses = 'inline-flex items-center justify-center gap-2 font-semibold rounded-full transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98]';
+
   const variants = {
-    primary: 'bg-[rgb(34_72_19)] text-white hover:bg-[rgb(27_54_15)] shadow-md shadow-[rgb(34_72_19)]/20 hover:shadow-lg hover:shadow-[rgb(34_72_19)]/30 focus-visible:ring-[rgb(34_72_19)]',
-    secondary: 'bg-white text-gray-700 border border-gray-200 hover:bg-gray-50 hover:border-gray-300 focus-visible:ring-gray-400',
-    ghost: 'bg-transparent text-gray-600 hover:bg-gray-100 hover:text-gray-900 focus-visible:ring-gray-400',
-    success: 'bg-green-500 text-white hover:bg-green-600 shadow-md shadow-green-500/20 focus-visible:ring-green-500',
-    danger: 'bg-red-500 text-white hover:bg-red-600 shadow-md shadow-red-500/20 focus-visible:ring-red-500',
+    primary: 'bg-green-700 text-white hover:bg-green-800 shadow-soft-sm',
+    secondary: 'bg-white text-ink border border-line hover:bg-green-100 hover:border-green-200 focus-visible:ring-green-700/30',
+    ghost: 'bg-transparent text-green-700 hover:bg-green-100 focus-visible:ring-green-700/30',
+    success: 'bg-green-600 text-white hover:bg-green-700 shadow-soft-sm',
+    danger: 'bg-red-600 text-white hover:bg-red-700 shadow-soft-sm',
   };
-  
+
   const sizes = {
-    sm: 'px-3 py-1.5 text-xs',
-    md: 'px-4 py-2.5 text-sm',
-    lg: 'px-6 py-3 text-base',
+    sm: 'min-h-[44px] px-4 text-[14px]',
+    md: 'min-h-[44px] px-5 text-[15px]',
+    lg: 'min-h-[48px] px-6 text-base',
   };
-  
+
   const widthClass = fullWidth ? 'w-full' : '';
-  
+
   const classes = `${baseClasses} ${variants[variant]} ${sizes[size]} ${widthClass} ${className}`;
-  
+
   return (
     <button
       className={classes}

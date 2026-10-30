@@ -14,25 +14,25 @@ export function Card({
   className = '',
   ...props
 }: CardProps) {
-  const baseClasses = 'bg-white border border-gray-200 rounded-2xl shadow-sm';
-  
+  const baseClasses = 'bg-white border border-green-200 rounded-[20px] shadow-soft-sm';
+
   const hoverClasses = hover || interactive
-    ? 'transition-all duration-300 hover:shadow-md hover:-translate-y-1'
+    ? 'transition-all duration-300 hover:shadow-soft hover:-translate-y-1'
     : '';
-  
+
   const interactiveClasses = interactive
     ? 'cursor-pointer active:scale-[0.98]'
     : '';
-  
+
   const paddingClasses = {
     none: '',
     sm: 'p-4',
     md: 'p-6',
     lg: 'p-8',
   };
-  
+
   const classes = `${baseClasses} ${hoverClasses} ${interactiveClasses} ${paddingClasses[padding]} ${className}`;
-  
+
   return (
     <div className={classes} {...props}>
       {children}
@@ -55,10 +55,10 @@ export function CardHeader({
   ...props
 }: CardHeaderProps) {
   return (
-    <div className={`flex items-start justify-between pb-4 border-b border-gray-100 ${className}`} {...props}>
+    <div className={`flex items-start justify-between pb-4 border-b border-line ${className}`} {...props}>
       <div className="flex-1">
-        {title && <h3 className="font-bold text-gray-900 text-base">{title}</h3>}
-        {description && <p className="text-sm text-gray-500 mt-1">{description}</p>}
+        {title && <h3 className="font-display text-lg font-semibold text-green-950">{title}</h3>}
+        {description && <p className="text-[15px] text-ink-soft mt-1">{description}</p>}
         {children}
       </div>
       {action && <div className="ml-4">{action}</div>}
@@ -84,7 +84,7 @@ export function CardFooter({
   ...props
 }: React.HTMLAttributes<HTMLDivElement>) {
   return (
-    <div className={`pt-4 border-t border-gray-100 ${className}`} {...props}>
+    <div className={`pt-4 border-t border-line ${className}`} {...props}>
       {children}
     </div>
   );

@@ -32,7 +32,7 @@ export default function RootLayout({
       lang="id"
       className={`${inter.variable} ${fraunces.variable} h-full antialiased font-sans`}
     >
-      <body className="min-h-full flex flex-col bg-white text-slate-900 font-sans antialiased">{children}</body>
+      <body className="min-h-full flex flex-col bg-white text-ink font-sans antialiased">{children}</body>
     </html>
   );
 }

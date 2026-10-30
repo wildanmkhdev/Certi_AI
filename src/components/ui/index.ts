@@ -18,3 +18,6 @@ export { Alert } from './Alert';
 export type { AlertProps } from './Alert';
 
 export { Skeleton, SkeletonText, SkeletonCard } from './Skeleton';
+
+export { BrandMark } from './BrandMark';
+export type { BrandMarkProps } from './BrandMark';
