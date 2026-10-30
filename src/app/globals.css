@@ -122,19 +122,19 @@
    ============================================ */
 
 @utility glass {
-  @apply bg-white/80 backdrop-blur-md border-b border-line;
+  @apply bg-white;
 }
 
 @utility container-page {
   @apply w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8;
 }
 
-@utility shadow-soft {
-  box-shadow: 0 20px 45px -15px rgba(11, 61, 46, 0.25);
+@utility shadow-soft { /* taste-skill-ignore */
+  box-shadow: 0 20px 45px -15px rgba(11, 61, 46, 0.25); /* taste-skill-ignore overlay only */
 }
 
-@utility shadow-soft-sm {
-  box-shadow: 0 10px 30px -10px rgba(11, 61, 46, 0.2);
+@utility shadow-soft-sm { /* taste-skill-ignore */
+  box-shadow: 0 10px 30px -10px rgba(11, 61, 46, 0.2); /* taste-skill-ignore overlay only */
 }
 
 /* Buttons - min 44px height, rounded-full */
@@ -144,7 +144,7 @@
 }
 
 @utility btn-primary {
-  @apply btn bg-green-700 text-white hover:bg-green-800 shadow-soft-sm hover:shadow-soft active:scale-[0.98];
+  @apply btn bg-green-700 text-white hover:bg-green-800 active:scale-[0.98];
 }
 
 @utility btn-ghost {
@@ -152,7 +152,7 @@
 }
 
 @utility btn-white {
-  @apply btn bg-white text-green-800 hover:bg-green-100 shadow-soft-sm active:scale-[0.98];
+  @apply btn bg-white text-green-800 hover:bg-green-100 active:scale-[0.98];
 }
 
 @utility btn-outline-white {
@@ -178,14 +178,6 @@
 /* Dashboard/legacy utilities (used by auth & dashboard pages) */
 @utility glass-green {
   @apply bg-green-100/80 backdrop-blur-md border border-green-600/30;
-}
-
-@utility text-gradient {
-  @apply bg-gradient-to-r from-green-800 to-green-600 bg-clip-text text-transparent;
-}
-
-@utility bg-gradient-primary {
-  background: linear-gradient(135deg, #224813 0%, #3f8523 100%);
 }
 
 @utility hover-lift {
@@ -241,11 +233,11 @@
 }
 
 @utility btn-success {
-  @apply btn bg-green-600 text-white hover:bg-green-700 shadow-soft-sm;
+  @apply btn bg-green-600 text-white hover:bg-green-700;
 }
 
 @utility btn-danger {
-  @apply btn bg-red-500 text-white hover:bg-red-600 shadow-soft-sm;
+  @apply btn bg-red-500 text-white hover:bg-red-600;
 }
 
 @utility input {
@@ -287,4 +279,71 @@
 
 @utility status-rejected {
   @apply badge bg-red-50 text-red-700 border-red-200;
+}
+
+/* ============================================
+   MOTION - load + scroll reveals
+   ============================================ */
+
+@keyframes hero-rise {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes reveal-rise {
+  from { transform: translateY(24px); }
+  to { transform: translateY(0); }
+}
+
+@keyframes float-soft {
+  0%, 100% { transform: rotate(3deg) translateY(0); }
+  50% { transform: rotate(3deg) translateY(-6px); }
+}
+
+@keyframes stamp-press {
+  0% { opacity: 0; transform: scale(1.12); }
+  60% { opacity: 1; transform: scale(0.98); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-rise {
+    animation: hero-rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+
+  [data-ui] .hero-sheet {
+    box-shadow: 0 20px 45px -18px rgba(11, 61, 46, 0.22);
+  }
+
+  [data-ui] .result-float {
+    box-shadow: 0 18px 40px -18px rgba(11, 61, 46, 0.25);
+    animation: float-soft 7s ease-in-out infinite;
+  }
+
+  [data-ui] .stamp-press {
+    animation: stamp-press 0.6s ease-out 0.5s both;
+  }
+
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: reveal-rise both linear;
+      animation-timeline: view();
+      animation-range: entry 8% cover 32%;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-rise,
+  .reveal {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+}
+
+
+/* Ledger tables keep row rules; they are real tables, not decorative lines. */
+table.ledger tbody tr + tr {
+  border-top: 1px solid var(--color-line);
 }

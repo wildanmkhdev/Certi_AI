@@ -29,49 +29,43 @@ export function AuthShell({ children, title, subtitle }: AuthShellProps) {
         </Link>
       </header>
 
-      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-16">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-16">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
           {/* Left: Visual */}
           <div className="hidden lg:block space-y-6 animate-slide-in-left">
-            <div className="inline-flex items-center gap-2 px-4 py-2 bg-white border border-green-200 rounded-full shadow-soft-sm">
+            <div className="inline-flex items-center gap-2 px-4 py-2 bg-white border border-green-200 rounded-full">
               <BadgeCheck className="w-4 h-4 text-green-700" />
               <span className="text-[13px] font-semibold text-green-800">
                 Sistem Verifikasi Sertifikat UINSU
               </span>
             </div>
 
-            <h1 className="font-display text-4xl xl:text-5xl font-semibold text-green-950 leading-tight">
+            <p className="font-display text-[32px] font-semibold leading-tight text-green-950">
               {title}
-            </h1>
-            <p className="text-ink-soft text-lg leading-relaxed">{subtitle}</p>
+            </p>
+            <p className="text-base leading-relaxed text-ink-soft">{subtitle}</p>
 
             {/* Feature highlights */}
             <div className="pt-8 space-y-4">
               <div className="flex items-start gap-4 p-4 rounded-[14px] bg-white border border-green-200 transition-colors">
-                <div className="w-10 h-10 rounded-[10px] bg-green-100 flex items-center justify-center flex-shrink-0 text-green-700">
-                  <Zap className="w-5 h-5" />
-                </div>
+                <Zap className="mt-0.5 h-4 w-4 shrink-0 text-green-700" />
                 <div>
                   <p className="font-semibold text-ink">Rekomendasi dalam Hitungan Detik</p>
-                  <p className="text-[15px] text-ink-soft">Sistem membaca sertifikat dan menyusun rekomendasi bobot.</p>
+                  <p className="text-[14px] text-ink-soft">Sistem membaca sertifikat dan menyusun rekomendasi bobot.</p>
                 </div>
               </div>
               <div className="flex items-start gap-4 p-4 rounded-[14px] bg-white border border-green-200 transition-colors">
-                <div className="w-10 h-10 rounded-[10px] bg-green-100 flex items-center justify-center flex-shrink-0 text-green-700">
-                  <Shield className="w-5 h-5" />
-                </div>
+                <Shield className="mt-0.5 h-4 w-4 shrink-0 text-green-700" />
                 <div>
                   <p className="font-semibold text-ink">Data Aman</p>
-                  <p className="text-[15px] text-ink-soft">Berkas tersimpan di penyimpanan privat UINSU.</p>
+                  <p className="text-[14px] text-ink-soft">Berkas tersimpan di penyimpanan privat UINSU.</p>
                 </div>
               </div>
               <div className="flex items-start gap-4 p-4 rounded-[14px] bg-white border border-green-200 transition-colors">
-                <div className="w-10 h-10 rounded-[10px] bg-green-100 flex items-center justify-center flex-shrink-0 text-green-700">
-                  <BookOpen className="w-5 h-5" />
-                </div>
+                <BookOpen className="mt-0.5 h-4 w-4 shrink-0 text-green-700" />
                 <div>
                   <p className="font-semibold text-ink">Keputusan Akhir oleh Dosen</p>
-                  <p className="text-[15px] text-ink-soft">Dosen meninjau rekomendasi dan menentukan hasil akhir.</p>
+                  <p className="text-[14px] text-ink-soft">Dosen meninjau rekomendasi dan menentukan hasil akhir.</p>
                 </div>
               </div>
             </div>

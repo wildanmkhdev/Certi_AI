@@ -25,11 +25,11 @@ export function Button({
   const baseClasses = 'inline-flex items-center justify-center gap-2 font-semibold rounded-full transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98]';
 
   const variants = {
-    primary: 'bg-green-700 text-white hover:bg-green-800 shadow-soft-sm',
+    primary: 'bg-green-700 text-white hover:bg-green-800',
     secondary: 'bg-white text-ink border border-line hover:bg-green-100 hover:border-green-200 focus-visible:ring-green-700/30',
     ghost: 'bg-transparent text-green-700 hover:bg-green-100 focus-visible:ring-green-700/30',
-    success: 'bg-green-600 text-white hover:bg-green-700 shadow-soft-sm',
-    danger: 'bg-red-600 text-white hover:bg-red-700 shadow-soft-sm',
+    success: 'bg-green-600 text-white hover:bg-green-700',
+    danger: 'bg-red-600 text-white hover:bg-red-700',
   };
 
   const sizes = {

@@ -16,7 +16,7 @@ export function BrandMark({ size = 'md', className = '' }: BrandMarkProps) {
 
   return (
     <span
-      className={`inline-flex items-center justify-center bg-green-800 text-white shadow-soft-sm ${box} ${className}`}
+      className={`inline-flex items-center justify-center bg-green-800 text-white ${box} ${className}`}
       aria-hidden="true"
     >
       <BadgeCheck className={icon} strokeWidth={2.25} />

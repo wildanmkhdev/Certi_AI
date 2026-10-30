@@ -10,132 +10,274 @@ import {
   ChevronDown,
   FileCheck,
   FileText,
-  GraduationCap,
-  History,
-  Lock,
-  Shield,
-  UserCheck,
-  Zap,
+  ShieldCheck,
+  Upload,
 } from 'lucide-react';
 
 /* ----------------------------------------------------------------
-   Elemen Signature: kartu sertifikat + stempel + kartu hasil melayang
-   Metafora "sistem merekomendasikan, manusia memutuskan"
+   Lembar verifikasi: the page is the certificate dossier
 ----------------------------------------------------------------- */
-function SignatureArt() {
+function ReviewSheet() {
   return (
-    <div className="relative mx-auto w-full max-w-[420px] select-none" aria-hidden="true">
-      {/* Main certificate card */}
-      <div className="relative bg-white border border-green-200 rounded-[20px] p-6 sm:p-7 shadow-soft -rotate-[4deg]">
-        <div className="flex items-center gap-4">
-          <div className="w-12 h-12 rounded-full bg-green-100 flex items-center justify-center shrink-0">
-            <Check className="w-6 h-6 text-green-700" strokeWidth={3} />
+    <div
+      data-ui
+      className="relative mx-auto w-full max-w-[430px] select-none"
+      aria-label="Contoh lembar verifikasi sertifikat"
+    >
+      <div className="hero-sheet relative -rotate-[2deg] rounded-[20px] bg-white p-6 sm:p-7">
+        <div className="flex items-start justify-between gap-5">
+          <div>
+            <p className="text-[14px] font-semibold text-green-700">Lembar verifikasi</p>
+            <h2 className="mt-1 font-display text-[22px] leading-tight text-green-950">
+              Sertifikat Pelatihan Jurnalistik
+            </h2>
+            <p className="mt-2 text-[14px] text-ink-soft">
+              PDF · 2,4 MB · diunggah 12 Okt 2026
+            </p>
           </div>
-          <div className="flex-1 space-y-2">
-            <div className="h-3 bg-green-200 rounded-full w-3/4" />
-            <div className="h-2.5 bg-green-100 rounded-full w-1/2" />
-          </div>
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-green-100 text-green-700">
+            <FileCheck className="h-5 w-5" />
+          </span>
         </div>
 
-        <div className="mt-6 space-y-2.5">
-          <div className="h-2.5 bg-green-100 rounded-full w-full" />
-          <div className="h-2.5 bg-green-100 rounded-full w-11/12" />
-          <div className="h-2.5 bg-green-100 rounded-full w-3/4" />
-        </div>
+        <dl className="mt-6 grid grid-cols-3 gap-4 bg-green-100/60 px-4 py-3">
+          <div>
+            <dt className="text-[12px] text-ink-soft">Kategori</dt>
+            <dd className="mt-0.5 text-[14px] font-semibold text-ink">Workshop</dd>
+          </div>
+          <div>
+            <dt className="text-[12px] text-ink-soft">Durasi</dt>
+            <dd className="mt-0.5 text-[14px] font-semibold text-ink">8 jam</dd>
+          </div>
+          <div>
+            <dt className="text-[12px] text-ink-soft">Bobot</dt>
+            <dd className="mt-0.5 text-[14px] font-semibold text-green-700">1</dd>
+          </div>
+        </dl>
 
-        {/* Stamp */}
-        <div className="mt-6 inline-flex items-center gap-2 rounded-[10px] border-2 border-dashed border-gold px-3 py-1.5">
-          <CheckCircle2 className="w-4 h-4 text-green-700" />
-          <span className="text-[13px] font-semibold text-green-800 tracking-wide">
+        <div className="stamp-press mt-6 inline-flex items-center gap-2 rounded-[8px] border-2 border-dashed border-gold px-3 py-1.5">
+          <CheckCircle2 className="h-4 w-4 text-green-700" />
+          <span className="text-[14px] font-semibold text-green-800">
             Sertifikat Terverifikasi
           </span>
         </div>
+
+        <div className="mt-7 flex items-end justify-between gap-4">
+          <div>
+            <p className="font-display text-base text-green-950">Dr. Nurhaliza, M.Pd.</p>
+            <p className="text-[12px] text-ink-soft">Dosen pembimbing</p>
+          </div>
+        </div>
       </div>
 
-      {/* Floating result card */}
-      <div className="relative sm:absolute sm:-right-16 sm:-bottom-10 -mt-6 sm:mt-0 mx-auto sm:mx-0 rotate-[3deg] w-full max-w-[250px] sm:w-[240px] bg-white border border-green-200 rounded-[14px] p-4 shadow-soft">
-        <div className="flex items-center gap-2 mb-3">
-          <div className="w-7 h-7 rounded-full bg-green-100 flex items-center justify-center">
-            <FileCheck className="w-4 h-4 text-green-700" />
-          </div>
-          <span className="text-[13px] font-semibold text-green-800">
-            Rekomendasi Bobot &amp; Hasil
+      <div className="result-float relative mt-3 ml-auto mr-0 w-[250px] rotate-[3deg] rounded-[14px] bg-white p-4 lg:absolute lg:-bottom-12 lg:-right-8 xl:-right-16 lg:mt-0">
+        <div className="flex items-center gap-2">
+          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-green-100 text-green-700">
+            <Check className="h-3.5 w-3.5" strokeWidth={3} />
           </span>
+          <p className="text-[14px] font-semibold text-green-800">Rekomendasi bobot</p>
         </div>
-        <div className="space-y-1.5 text-[13px]">
+        <div className="mt-3 space-y-1.5 text-[14px]">
           <div className="flex justify-between">
             <span className="text-ink-soft">Kategori</span>
             <span className="font-semibold text-ink">Workshop</span>
           </div>
           <div className="flex justify-between">
             <span className="text-ink-soft">Durasi</span>
-            <span className="font-semibold text-ink">8 Jam</span>
+            <span className="font-semibold text-ink">8 jam</span>
           </div>
           <div className="flex justify-between">
             <span className="text-ink-soft">Bobot</span>
             <span className="font-semibold text-green-700">1</span>
           </div>
         </div>
-        <div className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-green-100 px-2.5 py-1">
-          <Check className="w-3 h-3 text-green-700" strokeWidth={3} />
-          <span className="text-[13px] font-semibold text-green-800">Disetujui</span>
-        </div>
+        <p className="mt-3 text-[12px] font-semibold text-green-800">
+          Disetujui oleh dosen
+        </p>
       </div>
     </div>
   );
 }
 
-/* ----------------------------------------------------------------
-   Section helpers
------------------------------------------------------------------ */
-function SectionEyebrow({ children }: { children: React.ReactNode }) {
-  return <div className="eyebrow">{children}</div>;
+function UploadSheet() {
+  return (
+    <div data-ui className="w-full min-w-0 overflow-hidden rounded-[14px] bg-white p-5">
+      <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+        <p className="text-[14px] font-semibold text-green-950">Unggah sertifikat</p>
+        <span className="text-[12px] text-ink-soft">PDF, JPG, PNG · maks 10 MB</span>
+      </div>
+      <div className="mt-4 flex min-w-0 items-center gap-3 rounded-[10px] bg-green-100 px-3 py-4 sm:gap-4 sm:px-4">
+        <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-green-700">
+          <Upload className="h-4 w-4" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-[14px] font-semibold text-ink">
+            Sertifikat-Pelatihan-Jurnalistik.pdf
+          </p>
+          <p className="text-[12px] text-ink-soft">2,4 MB · selesai diunggah</p>
+        </div>
+        <span className="text-[12px] font-semibold text-green-700">Siap</span>
+      </div>
+      <div className="mt-4 space-y-2">
+        <div className="flex items-center justify-between text-[12px]">
+          <span className="text-ink-soft">Membaca kategori dan durasi</span>
+          <span className="font-semibold text-green-800">Selesai</span>
+        </div>
+        <div className="h-1.5 rounded-full bg-green-100">
+          <div className="h-full w-full rounded-full bg-green-700" />
+        </div>
+      </div>
+      <div className="mt-4 grid min-w-0 grid-cols-3 gap-2 sm:gap-3">
+        {[
+          ['Kategori', 'Workshop'],
+          ['Durasi', '8 jam'],
+          ['Bobot', '1'],
+        ].map(([label, value]) => (
+          <div key={label} className="min-w-0 rounded-[8px] bg-bg-soft px-2 py-2 sm:px-3">
+            <p className="text-[14px] text-ink-soft">{label}</p>
+            <p className="text-[14px] font-semibold text-green-950">{value}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
 }
 
-function FaqItem({
-  question,
-  children,
-}: {
-  question: string;
-  children: React.ReactNode;
-}) {
+function ResultSheet() {
   return (
-    <details className="group bg-white border border-green-200 rounded-[14px] px-5 py-4 open:shadow-soft-sm">
-      <summary className="flex items-center justify-between gap-4 cursor-pointer list-none font-semibold text-green-950 text-[17px] min-h-[44px]">
+    <div data-ui className="rounded-[20px] bg-white p-6 sm:p-7">
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <p className="text-[14px] font-semibold text-green-700">Rekomendasi bobot &amp; hasil</p>
+          <h3 className="mt-1 font-display text-[22px] leading-tight text-green-950">
+            Sertifikat-Pelatihan-Jurnalistik.pdf
+          </h3>
+        </div>
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-green-100 text-green-700">
+          <FileText className="h-5 w-5" />
+        </span>
+      </div>
+
+      <dl className="mt-5 space-y-2.5 text-[14px]">
+        <div className="flex items-baseline justify-between gap-6">
+          <dt className="text-ink-soft">Kategori</dt>
+          <dd className="font-semibold text-ink">Workshop</dd>
+        </div>
+        <div className="flex items-baseline justify-between gap-6">
+          <dt className="text-ink-soft">Durasi</dt>
+          <dd className="font-semibold text-ink">8 jam</dd>
+        </div>
+        <div className="flex items-baseline justify-between gap-6">
+          <dt className="text-ink-soft">Rekomendasi bobot</dt>
+          <dd className="text-lg font-semibold text-green-700">1</dd>
+        </div>
+        <div className="flex items-baseline justify-between gap-6">
+          <dt className="text-ink-soft">Keputusan</dt>
+          <dd className="font-semibold text-green-800">Disetujui dosen</dd>
+        </div>
+      </dl>
+
+      <details className="group mt-6 rounded-[10px] bg-bg-soft px-4 py-3">
+        <summary className="flex min-h-[44px] list-none items-center justify-between gap-4 text-[14px] font-semibold text-green-950">
+          Lihat jejak audit
+          <ChevronDown className="h-4 w-4 text-green-700 transition-transform duration-200 group-open:rotate-180" />
+        </summary>
+        <ol className="mt-3 space-y-2 pb-1 text-[14px]">
+          <li className="flex justify-between gap-4">
+            <span className="text-ink-soft">Sertifikat diunggah</span>
+            <span className="text-ink">12 Okt, 09.14</span>
+          </li>
+          <li className="flex justify-between gap-4">
+            <span className="text-ink-soft">Rekomendasi dibuat sistem</span>
+            <span className="text-ink">12 Okt, 09.15</span>
+          </li>
+          <li className="flex justify-between gap-4">
+            <span className="text-ink-soft">Disetujui dosen</span>
+            <span className="text-ink">12 Okt, 10.02</span>
+          </li>
+        </ol>
+      </details>
+    </div>
+  );
+}
+
+function AuditSheet() {
+  return (
+    <div data-ui className="rounded-[20px] bg-green-950 p-6 text-white sm:p-7">
+      <div className="flex items-center gap-2">
+        <ShieldCheck className="h-4 w-4 text-green-100" />
+        <p className="text-[14px] font-semibold text-green-100">Jejak audit</p>
+      </div>
+      <p className="mt-2 font-display text-[20px] leading-tight text-white">
+        Setiap tinjauan tercatat
+      </p>
+      <ol className="mt-5 space-y-4">
+        {[
+          ['12 Okt, 09.14', 'Sertifikat diunggah mahasiswa'],
+          ['12 Okt, 09.15', 'Sistem merekomendasikan bobot 1'],
+          ['12 Okt, 10.02', 'Dosen menyetujui tanpa perubahan'],
+          ['12 Okt, 10.02', 'Keputusan tersimpan pada arsip'],
+        ].map(([time, event]) => (
+          <li key={event} className="flex gap-3 text-[14px]">
+            <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-green-100" />
+            <div>
+              <p className="text-white">{event}</p>
+              <p className="text-green-100/70">{time}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
+function RoleList({ items }: { items: string[] }) {
+  return (
+    <ul className="mt-6 space-y-3 text-[16px]">
+      {items.map((item) => (
+        <li key={item} className="flex items-start gap-3">
+          <Check className="mt-1 h-4 w-4 shrink-0 text-green-700" strokeWidth={3} />
+          <span>{item}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function FaqItem({ question, children }: { question: string; children: React.ReactNode }) {
+  return (
+    <details className="group rounded-[14px] bg-white px-5 py-4">
+      <summary className="flex min-h-[44px] list-none cursor-pointer items-center justify-between gap-4 text-[16px] font-semibold text-green-950">
         {question}
-        <ChevronDown className="w-5 h-5 text-green-700 shrink-0 transition-transform duration-200 group-open:rotate-180" />
+        <ChevronDown className="h-5 w-5 shrink-0 text-green-700 transition-transform duration-200 group-open:rotate-180" />
       </summary>
-      <p className="mt-3 text-[15px] leading-relaxed text-ink-soft">{children}</p>
+      <p className="mt-3 text-[16px] leading-relaxed text-ink-soft">{children}</p>
     </details>
   );
 }
 
-/* ----------------------------------------------------------------
-   Halaman utama
------------------------------------------------------------------ */
 export default function LandingPage() {
   return (
-    <div className="min-h-screen bg-white text-ink flex flex-col">
-      {/* NAV */}
-      <header className="glass sticky top-0 z-50">
-        <div className="container-page py-3.5 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2 sm:gap-3 group">
-            <BrandMark size="sm" className="sm:w-10 sm:h-10" />
+    <div className="flex min-h-svh flex-col bg-white text-ink">
+      <header className="sticky top-0 z-50 bg-white">
+        <div className="container-page flex items-center justify-between py-3.5">
+          <Link href="/" className="flex items-center gap-3">
+            <BrandMark size="sm" className="sm:h-10 sm:w-10" />
             <span className="flex flex-col">
-              <span className="text-xl sm:text-2xl font-semibold text-green-950 font-display tracking-tight leading-none">
-                Certi<span className="text-green-700">AI</span>
+              <span className="font-display text-xl leading-none text-green-950 sm:text-[26px]">
+                CertiAI
               </span>
-              <span className="hidden sm:block text-[12px] font-medium text-ink-soft tracking-wide mt-0.5">
+              <span className="mt-0.5 hidden text-[14px] font-medium text-ink-soft sm:block">
                 UIN Sumatera Utara
               </span>
             </span>
           </Link>
 
           <div className="flex items-center gap-2 sm:gap-3">
-            <Link href="/login" className="btn-ghost px-3 sm:px-5 text-[14px] sm:text-[15px]">
+            <Link href="/login" className="btn-ghost px-3 text-[14px] sm:px-5 sm:text-base">
               Masuk
             </Link>
-            <Link href="/register" className="btn-primary px-4 sm:px-6 text-[14px] sm:text-[15px]">
+            <Link href="/register" className="btn-primary px-4 text-[14px] sm:px-6 sm:text-base">
               Daftar Gratis
             </Link>
           </div>
@@ -144,342 +286,266 @@ export default function LandingPage() {
 
       <main className="flex-1">
         {/* HERO */}
-        <section className="relative overflow-hidden bg-gradient-to-b from-white via-bg-soft to-white">
-          <div className="absolute inset-0 overflow-hidden pointer-events-none">
-            <div className="absolute top-0 right-0 w-[480px] h-[480px] bg-bg-soft-2 rounded-full blur-3xl opacity-60 translate-x-1/3 -translate-y-1/4" />
-            <div className="absolute bottom-0 left-0 w-[420px] h-[420px] bg-bg-soft-2 rounded-full blur-3xl opacity-40 -translate-x-1/3 translate-y-1/4" />
-          </div>
+        <section className="border-0 bg-bg-soft">
+          <div className="container-page grid items-center gap-14 py-14 sm:py-20 lg:grid-cols-[1.05fr_0.95fr] lg:gap-12">
+            <div className="order-1 text-center lg:text-left">
+              <h1 className="hero-rise mx-auto max-w-[620px] text-[clamp(32px,4.2vw,52px)] leading-[1.08] text-green-950 lg:mx-0">
+                Sistem mengusulkan, dosen memutuskan.
+              </h1>
 
-          <div className="relative container-page pt-14 pb-24 sm:pt-20 sm:pb-28">
-            <div className="grid lg:grid-cols-[1.1fr_0.9fr] gap-14 lg:gap-10 items-center">
-              {/* Copy */}
-              <div className="order-2 lg:order-1 text-center lg:text-left space-y-7">
-                <SectionEyebrow>Sistem Rekomendasi Bobot Sertifikat</SectionEyebrow>
+              <p className="hero-rise mx-auto mt-6 max-w-[540px] text-[16px] leading-relaxed text-ink-soft sm:text-[16px] lg:mx-0">
+                Unggah sertifikat kegiatan. Sistem membaca kategori, durasi, dan bobotnya,
+                lalu dosen meninjau dan memberi keputusan akhir.
+              </p>
 
-                <h1 className="text-[clamp(34px,4.4vw,52px)] leading-[1.12] text-green-950">
-                  Bobot sertifikat direkomendasikan sistem, keputusan tetap di tangan{' '}
-                  <span className="text-green-700">dosen</span>.
-                </h1>
-
-                <p className="text-lg text-ink-soft max-w-xl mx-auto lg:mx-0 leading-relaxed">
-                  Unggah sertifikat kegiatan, sistem akan membaca dan merekomendasikan
-                  bobotnya. Dosen tinggal meninjau dan menyetujui — lebih ringkas dari
-                  proses manual selama ini.
-                </p>
-
-                <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
-                  <Link href="/register" className="btn-primary px-8">
-                    Daftar Sekarang — Gratis
-                    <ArrowRight className="w-4 h-4" />
-                  </Link>
-                  <Link href="#cara-kerja" className="btn-ghost px-8">
-                    Lihat Cara Kerja
-                  </Link>
-                </div>
-
-                <div className="flex flex-wrap gap-3 justify-center lg:justify-start pt-2">
-                  <span className="chip">🗂️ 3 Langkah Sederhana</span>
-                  <span className="chip">📄 PDF &amp; Gambar, maks 10MB</span>
-                  <span className="chip">✅ Keputusan Akhir oleh Dosen</span>
-                </div>
+              <div className="hero-rise mt-8 flex flex-col justify-center gap-3 sm:flex-row lg:justify-start">
+                <Link href="/register" className="btn-primary px-8">
+                  Daftar Sekarang — Gratis
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+                <Link href="#cara-kerja" className="btn-ghost px-8">
+                  Lihat Cara Kerja
+                </Link>
               </div>
 
-              {/* Signature art */}
-              <div className="order-1 lg:order-2 pt-4 pb-10 lg:pt-0 lg:pb-0">
-                <SignatureArt />
-              </div>
+              <p className="hero-rise mt-7 text-[14px] text-ink-soft">
+                3 langkah <span aria-hidden="true">·</span> PDF, JPG, PNG maks 10 MB{' '}
+                <span aria-hidden="true">·</span> Keputusan akhir oleh dosen
+              </p>
+            </div>
+
+            <div className="order-2 pb-10 pt-2 lg:pb-0 lg:pt-0">
+              <ReviewSheet />
             </div>
           </div>
         </section>
 
         {/* UNTUK SIAPA */}
-        <section className="py-20 bg-white">
+        <section className="bg-white py-20 sm:py-24">
           <div className="container-page">
-            <div className="text-center max-w-2xl mx-auto mb-12">
-              <SectionEyebrow>Untuk Siapa</SectionEyebrow>
-              <h2 className="text-[clamp(26px,3vw,34px)] mt-4">
-                Dibuat untuk dua peran, satu tujuan
+            <div className="reveal grid gap-5 lg:grid-cols-[0.9fr_1.1fr] lg:items-end lg:gap-16">
+              <h2 className="text-[clamp(26px,3vw,34px)] leading-tight">
+                Satu alur, dua peran
               </h2>
-              <p className="mt-3 text-ink-soft">
-                Mahasiswa unggah dan pantau. Dosen tinjau dan putuskan. Semua tercatat
-                rapi.
+              <p className="max-w-[52ch] text-[16px] text-ink-soft lg:justify-self-end">
+                Mahasiswa mengunggah dan memantau. Dosen meninjau dan memutuskan. Semua
+                langkah tercatat pada satu lembar yang sama.
               </p>
             </div>
 
-            <div className="grid md:grid-cols-2 gap-8">
-              {/* Mahasiswa */}
-              <div className="card-rounded p-8">
-                <div className="w-12 h-12 rounded-[14px] bg-green-100 flex items-center justify-center mb-5">
-                  <GraduationCap className="w-6 h-6 text-green-700" />
-                </div>
-                <h3 className="text-2xl mb-3">Untuk Mahasiswa</h3>
-                <p className="text-ink-soft mb-6">
-                  Unggah sertifikat kegiatan dan biarkan sistem membantu memprosesnya.
-                  Pantau status dari mana saja.
+            <div className="mt-12 grid gap-10 md:grid-cols-2 md:gap-16">
+              <div className="reveal">
+                <h3 className="font-display text-[26px] leading-tight text-green-950">
+                  Mahasiswa mengunggah dan memantau
+                </h3>
+                <p className="mt-3 max-w-[46ch] text-[16px] text-ink-soft">
+                  Kirim sertifikat dari ponsel atau laptop. Status rekomendasi dan
+                  keputusan dosen terlihat pada halaman yang sama.
                 </p>
-                <ul className="space-y-3">
-                  {[
+                <RoleList
+                  items={[
                     'Unggah dari HP atau laptop',
-                    'Lihat status langsung tanpa menunggu lama',
+                    'Lihat status tanpa menunggu lama',
                     'Riwayat tersimpan rapi',
-                  ].map((item) => (
-                    <li key={item} className="flex items-start gap-3 text-[15px]">
-                      <Check className="w-4 h-4 text-green-600 mt-1 shrink-0" strokeWidth={3} />
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
+                  ]}
+                />
               </div>
 
-              {/* Dosen */}
-              <div className="card-rounded p-8">
-                <div className="w-12 h-12 rounded-[14px] bg-green-100 flex items-center justify-center mb-5">
-                  <UserCheck className="w-6 h-6 text-green-700" />
-                </div>
-                <h3 className="text-2xl mb-3">Untuk Dosen</h3>
-                <p className="text-ink-soft mb-6">
-                  Tinjau hasil rekomendasi dengan ringkas. Sesuaikan bila perlu, lalu
-                  beri keputusan akhir.
+              <div className="reveal">
+                <h3 className="font-display text-[26px] leading-tight text-green-950">
+                  Dosen meninjau dan memutuskan
+                </h3>
+                <p className="mt-3 max-w-[46ch] text-[16px] text-ink-soft">
+                  Rekomendasi sistem menjadi titik awal, bukan keputusan. Dosen tetap
+                  dapat menyesuaikan bobot sebelum menyetujui.
                 </p>
-                <ul className="space-y-3">
-                  {[
+                <RoleList
+                  items={[
                     'Ringkasan siap ditinjau',
-                    'Bobot bisa disesuaikan sesuai penilaian',
+                    'Bobot bisa disesuaikan',
                     'Tercatat sebagai jejak audit',
-                  ].map((item) => (
-                    <li key={item} className="flex items-start gap-3 text-[15px]">
-                      <Check className="w-4 h-4 text-green-600 mt-1 shrink-0" strokeWidth={3} />
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
+                  ]}
+                />
               </div>
             </div>
           </div>
         </section>
 
         {/* CARA KERJA */}
-        <section id="cara-kerja" className="py-20 bg-bg-soft scroll-mt-20">
+        <section id="cara-kerja" className="scroll-mt-20 bg-bg-soft py-20 sm:py-24">
           <div className="container-page">
-            <div className="card-dark px-6 py-14 sm:px-12 sm:py-16">
-              <div className="text-center max-w-2xl mx-auto mb-14">
-                <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-white/15 text-[13px] font-semibold text-green-100 uppercase tracking-wider">
-                  Cara Kerja
-                </div>
-                <h2 className="text-white text-[clamp(26px,3vw,34px)] mt-4">
-                  Tiga langkah sederhana
+            <div className="min-w-0 overflow-hidden rounded-[24px] bg-green-950 px-6 py-12 text-white sm:px-10 sm:py-16 lg:px-14">
+              <div className="reveal max-w-[560px]">
+                <h2 className="text-[clamp(26px,3vw,34px)] leading-tight text-white">
+                  Tiga langkah, satu keputusan
                 </h2>
-                <p className="mt-3 text-green-100/80">
-                  Sistem membantu mengolah, dosen yang memutuskan.
+                <p className="mt-3 text-[16px] text-green-100/80">
+                  Sistem mengolah dan merekomendasikan. Dosen yang menentukan hasil
+                  akhir.
                 </p>
               </div>
 
-              <ol className="grid md:grid-cols-3 gap-10 relative before:content-[''] before:absolute before:top-[22px] before:left-8 before:right-8 before:h-px before:bg-white/15 before:hidden md:before:block">
-                <li className="relative">
-                  <div className="flex items-start gap-4">
-                    <div className="relative z-10 flex items-center justify-center w-11 h-11 rounded-full bg-green-950 border border-white/25 text-white font-display text-lg font-semibold shrink-0">
-                      1
-                    </div>
-                    <div>
-                      <h3 className="text-white text-xl mb-2">Unggah Sertifikat</h3>
-                      <p className="text-green-100/80 text-[15px]">
-                        Drag &amp; drop, PDF/JPG/PNG maks 10MB.
-                      </p>
-                    </div>
-                  </div>
-                </li>
-
-                <li className="relative">
-                  <div className="flex items-start gap-4">
-                    <div className="relative z-10 flex items-center justify-center w-11 h-11 rounded-full bg-green-950 border border-white/25 text-white font-display text-lg font-semibold shrink-0">
-                      2
-                    </div>
-                    <div>
-                      <h3 className="text-white text-xl mb-2">
-                        Sistem Membaca &amp; Merekomendasikan
-                      </h3>
-                      <p className="text-green-100/80 text-[15px]">
-                        Mengenali kategori &amp; durasi, lalu merekomendasikan bobot.
-                      </p>
-                      <span className="inline-block mt-3 px-3 py-1 rounded-full bg-white/10 text-[13px] font-semibold text-green-100">
-                        Teknologi pembacaan otomatis
-                      </span>
-                    </div>
-                  </div>
-                </li>
-
-                <li className="relative">
-                  <div className="flex items-start gap-4">
-                    <div className="relative z-10 flex items-center justify-center w-11 h-11 rounded-full bg-green-950 border border-white/25 text-white font-display text-lg font-semibold shrink-0">
-                      3
-                    </div>
-                    <div>
-                      <h3 className="text-white text-xl mb-2">
-                        Dosen Meninjau &amp; Menyetujui
-                      </h3>
-                      <p className="text-green-100/80 text-[15px]">
-                        Dosen memeriksa rekomendasi sistem, menyesuaikan, lalu memberi
-                        keputusan akhir.
-                      </p>
-                      <span className="inline-block mt-3 px-3 py-1 rounded-full bg-white/10 text-[13px] font-semibold text-green-100">
-                        Keputusan manusia
-                      </span>
-                    </div>
-                  </div>
-                </li>
-              </ol>
-            </div>
-          </div>
-        </section>
-
-        {/* KENAPA CertiAI */}
-        <section className="py-20 bg-white">
-          <div className="container-page">
-            <div className="text-center max-w-2xl mx-auto mb-12">
-              <SectionEyebrow>Kenapa CertiAI</SectionEyebrow>
-              <h2 className="text-[clamp(26px,3vw,34px)] mt-4">
-                Dipercaya karena transparan
-              </h2>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-              {[
-                {
-                  icon: <Zap className="w-5 h-5" />,
-                  title: 'Cepat',
-                  desc: 'Rekomendasi keluar dalam hitungan detik.',
-                },
-                {
-                  icon: <Lock className="w-5 h-5" />,
-                  title: 'Aman',
-                  desc: 'Penyimpanan privat, akses terbatas.',
-                },
-                {
-                  icon: <Shield className="w-5 h-5" />,
-                  title: 'Manusia yang Memutuskan',
-                  desc: 'Sistem hanya merekomendasikan, dosen yang menentukan.',
-                },
-                {
-                  icon: <History className="w-5 h-5" />,
-                  title: 'Tercatat Rapi',
-                  desc: 'Jejak audit setiap tinjauan.',
-                },
-              ].map((item) => (
-                <div key={item.title} className="card-hover p-7">
-                  <div className="w-11 h-11 rounded-[14px] bg-green-100 flex items-center justify-center text-green-700 mb-4">
-                    {item.icon}
-                  </div>
-                  <h3 className="text-lg mb-2">{item.title}</h3>
-                  <p className="text-[15px] text-ink-soft leading-relaxed">{item.desc}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* CONTOH HASIL REKOMENDASI */}
-        <section className="py-20 bg-bg-soft">
-          <div className="container-page">
-            <div className="bg-white border border-green-200 rounded-[28px] px-6 py-14 shadow-soft-sm sm:px-12 sm:py-16">
-              <div className="grid lg:grid-cols-2 gap-12 items-center">
-                {/* Copy */}
-                <div>
-                  <div className="eyebrow">
-                    Contoh Hasil
-                  </div>
-                  <h2 className="text-[clamp(26px,3vw,34px)] mt-4 mb-4">
-                    Seperti apa hasil rekomendasinya?
-                  </h2>
-                  <p className="text-ink-soft text-[17px] leading-relaxed max-w-md">
-                    Setelah sertifikat diunggah, sistem menyusun rekomendasi kategori,
-                    durasi, dan bobot dalam satu tampilan ringkas — siap ditinjau dosen.
-                  </p>
-                </div>
-
-                {/* Result card */}
-                <div className="relative">
-                  <div className="absolute -inset-4 bg-bg-soft-2 rounded-[28px] opacity-50 blur-2xl" aria-hidden="true" />
-                  <div className="relative bg-white border border-green-200 rounded-[20px] p-6 sm:p-7 shadow-soft">
-                    <div className="flex items-center gap-3 mb-5">
-                      <div className="w-10 h-10 rounded-[12px] bg-green-100 flex items-center justify-center">
-                        <FileText className="w-5 h-5 text-green-700" />
+              <div className="mt-10 grid gap-10 lg:grid-cols-[1fr_0.9fr] lg:items-start lg:gap-14">
+                <ol className="min-w-0 space-y-8">
+                  {[
+                    {
+                      label: 'Langkah satu',
+                      title: 'Unggah sertifikat',
+                      body: 'Tarik dan lepas berkas PDF, JPG, atau PNG. Ukuran maksimal 10 MB per sertifikat.',
+                    },
+                    {
+                      label: 'Langkah dua',
+                      title: 'Sistem membaca dan merekomendasikan',
+                      body: 'Sistem mengenali kategori dan durasi, lalu mengusulkan bobot beserta alasannya.',
+                    },
+                    {
+                      label: 'Langkah tiga',
+                      title: 'Dosen meninjau dan menyetujui',
+                      body: 'Dosen memeriksa rekomendasi, menyesuaikan bila perlu, lalu memberi keputusan akhir.',
+                    },
+                  ].map((step) => (
+                    <li key={step.label} className="reveal grid min-w-0 gap-2 sm:grid-cols-[130px_1fr] sm:gap-6">
+                      <p className="text-[14px] font-semibold text-green-100/70">{step.label}</p>
+                      <div className="min-w-0">
+                        <h3 className="font-display text-[20px] leading-tight text-white">
+                          {step.title}
+                        </h3>
+                        <p className="mt-2 max-w-[52ch] break-words text-[16px] leading-relaxed text-green-100/80">
+                          {step.body}
+                        </p>
                       </div>
-                      <div>
-                        <div className="text-[15px] font-semibold text-green-800">
-                          Rekomendasi Bobot &amp; Hasil
-                        </div>
-                        <div className="text-[13px] text-ink-soft">Sertifikat-Pelatihan-Jurnalistik.pdf</div>
-                      </div>
-                    </div>
+                    </li>
+                  ))}
+                </ol>
 
-                    <div className="space-y-3 border-t border-green-200 pt-5">
-                      <div className="flex justify-between text-[15px]">
-                        <span className="text-ink-soft">Kategori</span>
-                        <span className="font-semibold text-ink">Workshop</span>
-                      </div>
-                      <div className="flex justify-between text-[15px]">
-                        <span className="text-ink-soft">Durasi</span>
-                        <span className="font-semibold text-ink">8 Jam</span>
-                      </div>
-                      <div className="flex justify-between text-[15px]">
-                        <span className="text-ink-soft">Rekomendasi Bobot</span>
-                        <span className="font-semibold text-green-700 text-lg">1</span>
-                      </div>
-                    </div>
-
-                    <div className="mt-5 inline-flex items-center gap-2 rounded-full bg-green-100 border border-green-200 px-3.5 py-1.5">
-                      <CheckCircle2 className="w-4 h-4 text-green-700" />
-                      <span className="text-[13px] font-semibold text-green-800">
-                        Disetujui oleh Dosen Pembimbing
-                      </span>
-                    </div>
-                  </div>
+                <div className="reveal min-w-0">
+                  <UploadSheet />
                 </div>
               </div>
+            </div>
+          </div>
+        </section>
+
+        {/* KENAPA */}
+        <section className="bg-white py-20 sm:py-24">
+          <div className="container-page">
+            <div className="reveal max-w-[640px]">
+              <h2 className="text-[clamp(26px,3vw,34px)] leading-tight">Yang kami jaga</h2>
+              <p className="mt-3 text-[16px] text-ink-soft">
+                Empat hal yang membuat rekomendasi sistem layak ditinjau, bukan langsung
+                dipercaya.
+              </p>
+            </div>
+
+            <table className="ledger reveal mt-10 w-full border-collapse text-left">
+              <caption className="sr-only">Prinsip dan cara kerja CertiAI</caption>
+              <thead>
+                <tr className="text-[14px] text-ink-soft">
+                  <th scope="col" className="py-3 pr-6 font-medium">
+                    Prinsip
+                  </th>
+                  <th scope="col" className="py-3 font-medium">
+                    Cara kerjanya
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="align-top text-[16px]">
+                {[
+                  ['Cepat', 'Rekomendasi kategori, durasi, dan bobot muncul dalam satu tampilan.'],
+                  ['Aman', 'Berkas disimpan privat dan hanya dibuka oleh mahasiswa serta dosen terkait.'],
+                  ['Manusia yang memutuskan', 'Sistem hanya mengusulkan; dosen dapat mengubah bobot sebelum menyetujui.'],
+                  ['Tercatat rapi', 'Setiap unggahan, rekomendasi, dan keputusan masuk ke jejak audit.'],
+                ].map(([title, body]) => (
+                  <tr key={title}>
+                    <th scope="row" className="w-[112px] py-4 pr-3 font-display text-[16px] font-semibold text-green-950 sm:w-[220px] sm:py-5 sm:pr-6 sm:text-[20px]">
+                      {title}
+                    </th>
+                    <td className="py-4 text-[14px] text-ink-soft sm:py-5 sm:text-[16px]">{body}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        {/* CONTOH HASIL */}
+        <section className="bg-bg-soft py-20 sm:py-24">
+          <div className="container-page grid items-center gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
+            <div className="reveal">
+              <h2 className="text-[clamp(26px,3vw,34px)] leading-tight">
+                Hasil yang bisa ditinjau
+              </h2>
+              <p className="mt-3 max-w-[46ch] text-[16px] leading-relaxed text-ink-soft">
+                Setelah sertifikat diunggah, sistem menyusun kategori, durasi, dan bobot
+                dalam satu lembar. Dosen dapat membuka jejak audit sebelum memutuskan.
+              </p>
+              <p className="mt-5 text-[14px] text-ink-soft">
+                Contoh tampilan dengan data sertifikat kegiatan.
+              </p>
+            </div>
+            <div className="reveal">
+              <ResultSheet />
             </div>
           </div>
         </section>
 
         {/* FAQ */}
-        <section className="py-20 bg-white">
-          <div className="container-page max-w-3xl">
-            <div className="text-center mb-12">
-              <SectionEyebrow>Pertanyaan Umum</SectionEyebrow>
-              <h2 className="text-[clamp(26px,3vw,34px)] mt-4">Masih ada pertanyaan?</h2>
+        <section className="bg-white py-20 sm:py-24">
+          <div className="container-page grid gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16">
+            <div>
+              <div className="reveal">
+                <h2 className="text-[clamp(26px,3vw,34px)] leading-tight">Pertanyaan umum</h2>
+                <p className="mt-3 text-[16px] text-ink-soft">
+                  Hal yang paling sering ditanyakan mahasiswa dan dosen.
+                </p>
+              </div>
+
+              <div className="mt-8 space-y-3">
+                <div className="reveal">
+                  <FaqItem question="Format file apa saja yang didukung?">
+                    Sertifikat dapat diunggah dalam format PDF, JPG, atau PNG dengan ukuran
+                    maksimal 10 MB per berkas.
+                  </FaqItem>
+                </div>
+                <div className="reveal">
+                  <FaqItem question="Apakah bobot dari sistem langsung final?">
+                    Tidak. Sistem hanya memberikan rekomendasi. Keputusan akhir selalu
+                    diambil oleh dosen yang meninjau, termasuk menyesuaikan bobot bila
+                    diperlukan.
+                  </FaqItem>
+                </div>
+                <div className="reveal">
+                  <FaqItem question="Di mana data saya disimpan?">
+                    Berkas dan hasil disimpan di penyimpanan privat dengan akses terbatas
+                    hanya untuk mahasiswa dan dosen yang berkepentingan.
+                  </FaqItem>
+                </div>
+                <div className="reveal">
+                  <FaqItem question="Apakah CertiAI berbayar?">
+                    Gratis untuk mahasiswa dan dosen di lingkungan UIN Sumatera Utara.
+                  </FaqItem>
+                </div>
+              </div>
             </div>
 
-            <div className="space-y-4">
-              <FaqItem question="Format file apa saja yang didukung?">
-                Sertifikat dapat diunggah dalam format PDF, JPG, atau PNG dengan ukuran
-                maksimal 10MB per berkas.
-              </FaqItem>
-              <FaqItem question="Apakah bobot dari sistem langsung final?">
-                Tidak. Sistem hanya memberikan rekomendasi. Keputusan akhir selalu diambil
-                oleh dosen yang meninjau, termasuk menyesuaikan bobot bila diperlukan.
-              </FaqItem>
-              <FaqItem question="Di mana data saya disimpan?">
-                Berkas dan hasil disimpan di penyimpanan privat dengan akses terbatas hanya
-                untuk mahasiswa dan dosen yang berkepentingan.
-              </FaqItem>
-              <FaqItem question="Apakah CertiAI berbayar?">
-                Gratis untuk mahasiswa dan dosen di lingkungan UIN Sumatera Utara.
-              </FaqItem>
+            <div className="reveal lg:pt-16">
+              <AuditSheet />
             </div>
           </div>
         </section>
 
-        {/* CTA BANNER */}
-        <section className="py-20 bg-bg-soft">
+        {/* CTA */}
+        <section className="bg-bg-soft py-20 sm:py-24">
           <div className="container-page">
-            <div className="card-dark text-center px-6 py-16 sm:px-12">
-              <h2 className="text-white text-[clamp(26px,3vw,36px)] max-w-2xl mx-auto">
-                Siap mempercepat proses verifikasi sertifikat?
+            <div className="rounded-[24px] bg-green-950 px-6 py-14 text-center text-white sm:px-10 sm:py-16">
+              <h2 className="reveal mx-auto max-w-[520px] text-[clamp(26px,3vw,34px)] leading-tight text-white">
+                Mulai dari sertifikat pertama
               </h2>
-              <p className="mt-4 text-green-100/80 max-w-xl mx-auto">
-                Daftar sekarang dan mulai unggah sertifikat pertama Anda. Dosen tinggal
-                meninjau dan menyetujui.
+              <p className="reveal mx-auto mt-4 max-w-[480px] text-[16px] text-green-100/80">
+                Daftar, unggah, lalu biarkan dosen meninjau rekomendasinya. Keputusan
+                tetap di tangan dosen.
               </p>
-              <div className="mt-8 flex flex-col sm:flex-row gap-4 justify-center">
+              <div className="reveal mt-8 flex flex-col justify-center gap-3 sm:flex-row">
                 <Link href="/register" className="btn-white px-8">
                   Daftar Sekarang — Gratis
                 </Link>
@@ -492,24 +558,21 @@ export default function LandingPage() {
         </section>
       </main>
 
-      {/* FOOTER */}
-      <footer className="bg-white border-t border-green-200 py-10">
-        <div className="container-page flex flex-col md:flex-row items-center justify-between gap-5">
+      <footer className="bg-white py-10">
+        <div className="container-page flex flex-col items-center justify-between gap-5 md:flex-row">
           <div className="flex items-center gap-3">
             <BrandMark size="sm" />
             <div className="flex flex-col">
-              <span className="text-xl font-semibold text-green-950 font-display leading-none">
-                Certi<span className="text-green-700">AI</span>
-              </span>
-              <span className="text-[13px] text-ink-soft mt-0.5">UIN Sumatera Utara</span>
+              <span className="font-display text-xl leading-none text-green-950">CertiAI</span>
+              <span className="mt-0.5 text-[14px] text-ink-soft">UIN Sumatera Utara</span>
             </div>
           </div>
 
-          <div className="flex flex-col items-center md:items-end gap-3">
-            <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-green-100 border border-green-200 text-[12px] font-semibold text-green-800">
+          <div className="flex flex-col items-center gap-2 md:items-end">
+            <p className="text-[14px] font-semibold text-green-800">
               Sistem merekomendasikan. Manusia memutuskan.
-            </span>
-            <p className="text-[15px] text-ink-soft">
+            </p>
+            <p className="text-[14px] text-ink-soft">
               © 2026 CertiAI — Universitas Islam Negeri Sumatera Utara
             </p>
           </div>

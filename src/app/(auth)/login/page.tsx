@@ -58,15 +58,15 @@ export default function LoginPage() {
       title={
         <>
           Masuk untuk verifikasi{' '}
-          <span className="text-gradient">sertifikat mahasiswa</span>
+          <span className="text-green-700">sertifikat mahasiswa</span>
         </>
       }
       subtitle="Masuk sebagai mahasiswa untuk mengunggah, atau sebagai dosen untuk meninjau sertifikat yang telah dibaca sistem."
     >
-      <div className="bg-white rounded-[20px] shadow-soft border border-green-200 p-8 space-y-6">
+      <div className="bg-white rounded-[20px] border border-green-200 p-8 space-y-6">
         <div className="text-center">
-          <h2 className="text-2xl font-display font-semibold text-green-950">Masuk ke Akun</h2>
-          <p className="text-ink-soft text-[15px] mt-1">Gunakan kredensial yang sudah didaftarkan</p>
+          <h1 className="text-2xl font-display font-semibold text-green-950">Masuk ke Akun</h1>
+          <p className="mt-1 text-[14px] text-ink-soft">Gunakan kredensial yang sudah didaftarkan</p>
         </div>
 
         <form onSubmit={handleLogin} className="space-y-5">
@@ -111,7 +111,7 @@ export default function LoginPage() {
         </form>
 
         <div className="text-center pt-2 border-t border-line">
-          <p className="text-ink-soft text-[15px]">
+          <p className="text-ink-soft text-[14px]">
             Belum punya akun?{' '}
             <Link href="/register" className="text-green-700 font-semibold hover:text-green-800 transition-colors">
               Daftar sekarang
