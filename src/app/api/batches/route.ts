@@ -1,8 +1,9 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { after, NextRequest, NextResponse } from 'next/server';
+import { runWorker } from '@/lib/queue/processor';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { createClient as createServerClient } from '@/lib/supabase/server';
 
-export const maxDuration = 30;
+export const maxDuration = 300;
 
 export async function POST(request: NextRequest) {
   const supabaseAdmin = createAdminClient();
@@ -73,11 +74,13 @@ export async function POST(request: NextRequest) {
 
     await supabaseAdmin.from('review_batches').update({ queued_count: certificates.length }).eq('id', batch.id);
 
-    const workerUrl = `${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/api/worker`;
-    void fetch(workerUrl, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-cron-secret': process.env.CRON_SECRET || '' },
-    }).catch(() => {});
+    after(async () => {
+      try {
+        await runWorker();
+      } catch (workerError) {
+        console.error('[Batches] Background worker failed:', workerError);
+      }
+    });
 
     return NextResponse.json({
       success: true,

@@ -17,7 +17,7 @@ const OPENROUTER_ENDPOINT = 'https://openrouter.ai/api/v1/chat/completions';
 /** Whole-pipeline budget, kept below the worker's 300s maxDuration. */
 const PROVIDER_BUDGET_MS = 200_000;
 const GEMINI_ATTEMPT_TIMEOUT_MS = 45_000;
-const RETRY_DELAYS_MS = [1_500, 4_000];
+const RETRY_DELAYS_MS = [3_000, 8_000];
 const RETRYABLE_STATUS = new Set([408, 429, 500, 502, 503, 504]);
 const RETRYABLE_HINTS =
   /timeout|timed out|overloaded|high demand|UNAVAILABLE|quota|rate limit|ECONNRESET|ETIMEDOUT|fetch failed|socket hang up|network/i;
@@ -123,7 +123,8 @@ async function tryGeminiModel(
     }
 
     if (attempt < attempts - 1) {
-      const delay = RETRY_DELAYS_MS[Math.min(attempt, RETRY_DELAYS_MS.length - 1)];
+      const delay =
+        RETRY_DELAYS_MS[Math.min(attempt, RETRY_DELAYS_MS.length - 1)] + Math.floor(Math.random() * 1_500);
       if (deadline - Date.now() <= delay + 10_000) break;
       await sleep(delay);
     }
