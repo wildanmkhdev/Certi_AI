@@ -9,6 +9,7 @@ import {
   ThemeToggleButton,
 } from '@/components/ui';
 import { HeroBentoBanner } from '@/components/landing/HeroBentoBanner';
+import { ScrollReveal } from '@/components/landing/ScrollReveal';
 import {
   ArrowRight,
   Check,
@@ -238,7 +239,7 @@ export default function LandingPage() {
           {/* BENTO FEATURE SHOWCASE (3 SIGNATURE SURFACES) */}
           <section id="fitur" className="scroll-mt-20 grid grid-cols-1 md:grid-cols-12 gap-4">
             {/* Solar Yellow: AI Extraction */}
-            <div className="md:col-span-4 bento-yellow p-6 flex flex-col justify-between gap-5">
+            <ScrollReveal delay={0} className="md:col-span-4 bento-yellow p-6 flex flex-col justify-between gap-5">
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <span className="bento-eyebrow">Ekstraksi AI</span>
@@ -259,10 +260,10 @@ export default function LandingPage() {
                 Sistem mengekstrak nama kegiatan, kategori, dan jam pelatihan dari PDF atau gambar
                 lalu menyertakan alasan rekomendasinya.
               </p>
-            </div>
+            </ScrollReveal>
 
             {/* Soft Sage: UINSU SKPI Rules */}
-            <div className="md:col-span-4 bento-sage border-[1.25px] !border-[var(--edge)] p-6 flex flex-col justify-between gap-5">
+            <ScrollReveal delay={90} className="md:col-span-4 bento-sage border-[1.25px] !border-[var(--edge)] p-6 flex flex-col justify-between gap-5">
               <div>
                 <span className="bento-eyebrow">Pedoman UINSU</span>
                 <h2 className="mt-3 font-display text-[22px] font-bold leading-tight text-[var(--ink)]">
@@ -282,10 +283,10 @@ export default function LandingPage() {
                 height={52}
                 variant="pill"
               />
-            </div>
+            </ScrollReveal>
 
             {/* Soft Lilac: Lecturer Approval */}
-            <div className="md:col-span-4 bento-lilac p-6 flex flex-col justify-between gap-5">
+            <ScrollReveal delay={180} className="md:col-span-4 bento-lilac p-6 flex flex-col justify-between gap-5">
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <span className="bento-eyebrow">Persetujuan Dosen</span>
@@ -301,12 +302,12 @@ export default function LandingPage() {
                 Rekomendasi sistem hanya titik awal. Dosen pembimbing dapat memeriksa berkas asli,
                 menyesuaikan bobot, dan menyetujui atau menolak dengan catatan.
               </p>
-            </div>
+            </ScrollReveal>
           </section>
 
           {/* WORKFLOW & UPLOAD SHEET */}
           <section id="alur" className="scroll-mt-20 grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
-            <div className="lg:col-span-7 bento-card p-6 sm:p-8 space-y-7">
+            <ScrollReveal delay={0} className="lg:col-span-7 bento-card p-6 sm:p-8 space-y-7">
               <div>
                 <span className="bento-eyebrow text-[var(--ink)]">Alur Kerja</span>
                 <h2 className="mt-3 font-display text-[clamp(24px,2.8vw,32px)] font-bold leading-tight text-[var(--ink)]">
@@ -382,16 +383,16 @@ export default function LandingPage() {
                   />
                 </div>
               </div>
-            </div>
+            </ScrollReveal>
 
-            <div className="lg:col-span-5">
+            <ScrollReveal delay={110} className="lg:col-span-5">
               <UploadSheet />
-            </div>
+            </ScrollReveal>
           </section>
 
           {/* RULES LEDGER & RESULT SHEET */}
           <section id="aturan" className="scroll-mt-20 grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
-            <div className="lg:col-span-6 bento-card p-6 sm:p-8 flex flex-col justify-between">
+            <ScrollReveal delay={0} className="lg:col-span-6 bento-card p-6 sm:p-8 flex flex-col justify-between">
               <div>
                 <span className="bento-eyebrow text-[var(--ink)]">Prinsip &amp; Aturan</span>
                 <h2 className="mt-3 font-display text-[clamp(24px,2.6vw,30px)] font-bold leading-tight text-[var(--ink)]">
@@ -446,16 +447,16 @@ export default function LandingPage() {
                   </tbody>
                 </table>
               </div>
-            </div>
+            </ScrollReveal>
 
-            <div className="lg:col-span-6">
+            <ScrollReveal delay={110} className="lg:col-span-6">
               <ResultSheet />
-            </div>
+            </ScrollReveal>
           </section>
 
           {/* FAQ & FINAL CTA */}
           <section id="faq" className="scroll-mt-20 grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
-            <div className="lg:col-span-7 bento-card p-6 sm:p-8">
+            <ScrollReveal delay={0} className="lg:col-span-7 bento-card p-6 sm:p-8">
               <span className="bento-eyebrow text-[var(--ink)]">FAQ</span>
               <h2 className="mt-3 font-display text-[clamp(24px,2.6vw,30px)] font-bold leading-tight text-[var(--ink)]">
                 Pertanyaan umum
@@ -481,9 +482,9 @@ export default function LandingPage() {
                   Gratis untuk mahasiswa dan dosen di lingkungan UIN Sumatera Utara.
                 </FaqItem>
               </div>
-            </div>
+            </ScrollReveal>
 
-            <div className="lg:col-span-5 bento-sage border-[1.25px] !border-[var(--edge)] p-7 sm:p-9 flex flex-col justify-between gap-8">
+            <ScrollReveal delay={110} className="lg:col-span-5 bento-sage border-[1.25px] !border-[var(--edge)] p-7 sm:p-9 flex flex-col justify-between gap-8">
               <div>
                 <span className="bento-eyebrow text-[var(--ink)]">Mulai Sekarang</span>
                 <h2 className="mt-4 font-display text-[clamp(26px,3vw,34px)] font-extrabold leading-tight text-[var(--ink)]">
@@ -504,7 +505,7 @@ export default function LandingPage() {
                   Masuk ke Akun
                 </Link>
               </div>
-            </div>
+            </ScrollReveal>
           </section>
         </div>
       </main>

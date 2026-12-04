@@ -3,12 +3,13 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
+import { ScrollReveal } from '@/components/landing/ScrollReveal';
 
 export function HeroBentoBanner() {
   return (
     <section className="py-8 sm:py-12 lg:py-16">
       <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-10 lg:gap-8">
-        <div className="lg:col-span-5 flex flex-col items-start text-left">
+        <ScrollReveal direction="up" className="lg:col-span-5 flex flex-col items-start text-left">
           <h1 className="font-display text-[clamp(36px,4.3vw,54px)] font-extrabold leading-[1.06] tracking-tight text-[var(--ink)]">
             Sistem mengusulkan,
             <span className="mt-1 inline-flex items-center gap-2.5">
@@ -50,9 +51,13 @@ export function HeroBentoBanner() {
           <p className="mt-10 font-mono text-[12px] tracking-wide text-[var(--muted)]">
             UIN Sumatera Utara · Sistem SKPI
           </p>
-        </div>
+        </ScrollReveal>
 
-        <div className="lg:col-span-7 flex items-center justify-center lg:justify-end">
+        <ScrollReveal
+          direction="scale"
+          delay={110}
+          className="lg:col-span-7 flex items-center justify-center lg:justify-end"
+        >
           <div className="w-full max-w-[600px] [html[data-theme='dark']_&]:rounded-3xl [html[data-theme='dark']_&]:bg-[#EAEAE3] [html[data-theme='dark']_&]:p-5">
             <Image
               src="/images/hero-illustration.png"
@@ -63,7 +68,7 @@ export function HeroBentoBanner() {
               className="w-full h-auto object-contain select-none"
             />
           </div>
-        </div>
+        </ScrollReveal>
       </div>
     </section>
   );
