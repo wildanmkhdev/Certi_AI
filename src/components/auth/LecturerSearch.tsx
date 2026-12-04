@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useRef } from 'react';
 import { Search, Loader2, User, Shield } from 'lucide-react';
 import { Input } from '@/components/ui';
 
@@ -32,7 +32,6 @@ export function LecturerSearch({
   const [selectedName, setSelectedName] = useState('');
   const dropdownRef = useRef<HTMLDivElement>(null);
 
-  // Close dropdown on click outside
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
@@ -43,7 +42,6 @@ export function LecturerSearch({
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  // Fetch initial selected lecturer name
   useEffect(() => {
     if (selectedId) {
       fetch(`/api/lecturers/search?q=`)
@@ -63,7 +61,6 @@ export function LecturerSearch({
     }
   }, [selectedId]);
 
-  // Handle search typing
   useEffect(() => {
     if (!isOpen || query === selectedName) return;
 
@@ -109,30 +106,30 @@ export function LecturerSearch({
           setIsOpen(true);
         }}
         onFocus={() => setIsOpen(true)}
-        icon={<Search className="w-5 h-5" />}
+        icon={<Search className="w-4 h-4" />}
         required={required && !selectedId}
-        className="pr-10"
+        className="pr-16"
       />
 
       {selectedId && (
         <button
           type="button"
           onClick={handleClear}
-          className="absolute right-3 top-[38px] text-[13px] font-semibold text-red-600 hover:text-red-700 bg-red-50 px-2 py-1 rounded-full cursor-pointer"
+          className="absolute right-2.5 top-[34px] text-[12px] font-mono font-semibold text-[var(--red)] bg-[var(--pink)] border border-[var(--red)]/30 px-2.5 py-1 rounded-full hover:opacity-85 transition-opacity cursor-pointer"
         >
           Hapus
         </button>
       )}
 
       {isOpen && (
-        <div className="absolute z-50 w-full mt-1 bg-white border border-green-200 rounded-[14px] shadow-soft max-h-60 overflow-y-auto divide-y divide-line">
+        <div className="absolute z-50 w-full mt-1.5 bg-[var(--surface)] border-[1.25px] border-[var(--edge)] rounded-2xl max-h-60 overflow-y-auto divide-y divide-[var(--line)]">
           {loading ? (
-            <div className="flex items-center justify-center py-4 text-ink-soft text-[15px] gap-2">
-              <Loader2 className="w-4 h-4 animate-spin text-green-700" />
+            <div className="flex items-center justify-center py-4 text-[var(--soft)] text-[14px] gap-2">
+              <Loader2 className="w-4 h-4 animate-spin text-[var(--ink)]" />
               Mencari dosen...
             </div>
           ) : results.length === 0 ? (
-            <div className="py-3 px-4 text-ink-soft text-[15px] text-center">
+            <div className="py-3.5 px-4 text-[var(--soft)] text-[14px] text-center">
               Dosen tidak ditemukan
             </div>
           ) : (
@@ -141,15 +138,15 @@ export function LecturerSearch({
                 key={lecturer.id}
                 type="button"
                 onClick={() => handleSelect(lecturer)}
-                className="w-full text-left px-4 py-3 hover:bg-green-100 transition-colors flex items-start gap-3 cursor-pointer"
+                className="w-full text-left px-4 py-3 hover:bg-[var(--hover)] transition-colors flex items-start gap-3 cursor-pointer"
               >
-                <User className="w-5 h-5 text-ink-soft/70 shrink-0 mt-0.5" />
+                <User className="w-4 h-4 text-[var(--muted)] shrink-0 mt-1" />
                 <div className="flex-1 min-w-0">
-                  <p className="text-[15px] font-semibold text-ink truncate">
+                  <p className="text-[14px] font-semibold text-[var(--ink)] truncate">
                     {lecturer.full_name}
                   </p>
-                  <p className="text-[13px] text-ink-soft flex items-center gap-1 mt-0.5">
-                    <Shield className="w-3.5 h-3.5" />
+                  <p className="font-mono text-[12px] text-[var(--soft)] flex items-center gap-1 mt-0.5">
+                    <Shield className="w-3 h-3" />
                     NIDN: {lecturer.lecturer_number}
                   </p>
                 </div>

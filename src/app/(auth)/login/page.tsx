@@ -33,7 +33,6 @@ export default function LoginPage() {
       }
 
       if (data.user) {
-        // Fetch profile to redirect based on role
         const { data: prof } = await supabase
           .from('profiles')
           .select('role')
@@ -58,18 +57,23 @@ export default function LoginPage() {
       title={
         <>
           Masuk untuk verifikasi{' '}
-          <span className="text-green-700">sertifikat mahasiswa</span>
+          <span className="text-[var(--bento-cyan)]">sertifikat mahasiswa</span>
         </>
       }
       subtitle="Masuk sebagai mahasiswa untuk mengunggah, atau sebagai dosen untuk meninjau sertifikat yang telah dibaca sistem."
     >
-      <div className="bg-white rounded-[20px] border border-green-200 p-8 space-y-6">
-        <div className="text-center">
-          <h1 className="text-2xl font-display font-semibold text-green-950">Masuk ke Akun</h1>
-          <p className="mt-1 text-[14px] text-ink-soft">Gunakan kredensial yang sudah didaftarkan</p>
+      <div className="bento-card p-7 sm:p-8 space-y-6">
+        <div>
+          <span className="bento-eyebrow text-[var(--ink)]">Akses Akun</span>
+          <h1 className="mt-3 text-2xl font-display font-extrabold tracking-tight text-[var(--ink)]">
+            Masuk ke Akun
+          </h1>
+          <p className="mt-1 text-[14px] text-[var(--soft)]">
+            Gunakan kredensial UINSU yang sudah didaftarkan
+          </p>
         </div>
 
-        <form onSubmit={handleLogin} className="space-y-5">
+        <form onSubmit={handleLogin} className="space-y-4">
           {error && (
             <Alert variant="error" onClose={() => setError(null)}>
               {error}
@@ -79,10 +83,10 @@ export default function LoginPage() {
           <Input
             type="email"
             label="Email UINSU"
-            placeholder="contoh@uinsu.ac.id"
+            placeholder="nama@uinsu.ac.id"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            icon={<Mail className="w-5 h-5" />}
+            icon={<Mail className="w-4 h-4" />}
             required
             autoComplete="email"
           />
@@ -93,7 +97,7 @@ export default function LoginPage() {
             placeholder="••••••••"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            icon={<Lock className="w-5 h-5" />}
+            icon={<Lock className="w-4 h-4" />}
             required
             autoComplete="current-password"
           />
@@ -102,18 +106,22 @@ export default function LoginPage() {
             type="submit"
             fullWidth
             loading={loading}
-            icon={<ArrowRight className="w-5 h-5" />}
+            icon={<ArrowRight className="w-4 h-4" />}
             iconPosition="right"
             size="lg"
+            className="mt-2"
           >
             {loading ? 'Memproses...' : 'Masuk'}
           </Button>
         </form>
 
-        <div className="text-center pt-2 border-t border-line">
-          <p className="text-ink-soft text-[14px]">
+        <div className="text-center pt-4 border-t border-[var(--line)]">
+          <p className="text-[var(--soft)] text-[14px]">
             Belum punya akun?{' '}
-            <Link href="/register" className="text-green-700 font-semibold hover:text-green-800 transition-colors">
+            <Link
+              href="/register"
+              className="text-[var(--ink)] font-semibold underline underline-offset-4 decoration-[var(--bento-cyan)] decoration-2 hover:opacity-80 transition-opacity"
+            >
               Daftar sekarang
             </Link>
           </p>

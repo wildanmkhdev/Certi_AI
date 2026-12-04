@@ -1,4 +1,15 @@
-export const UINSU_WEIGHTS = {
+export type LevelKey =
+  | 'international'
+  | 'national'
+  | 'regional'
+  | 'university'
+  | 'local';
+
+export type RoleKey = 'participant' | 'officer' | 'speaker';
+
+type WeightedLevel = Exclude<LevelKey, 'international'>;
+
+export const UINSU_WEIGHTS: Record<WeightedLevel, Record<RoleKey, number>> = {
   national: {
     participant: 2,
     officer: 3,
@@ -21,6 +32,20 @@ export const UINSU_WEIGHTS = {
   },
 };
 
+export const LEVEL_LABELS: Record<LevelKey, string> = {
+  international: 'Internasional',
+  national: 'Nasional',
+  regional: 'Regional',
+  university: 'Universitas',
+  local: 'Lokal',
+};
+
+export const ROLE_LABELS: Record<RoleKey, string> = {
+  participant: 'Peserta',
+  officer: 'Petugas/pembawa acara',
+  speaker: 'Penceramah',
+};
+
 export const UINSU_WEIGHT_RULES = {
   aspects: {
     religious: 'keagamaan dan moral pancasila',
@@ -28,17 +53,8 @@ export const UINSU_WEIGHT_RULES = {
     general_skill: 'keterampilan umum',
     specific_skill: 'keterampilan khusus',
   },
-  levels: {
-    national: 'Nasional',
-    regional: 'Regional',
-    university: 'Universitas',
-    local: 'Lokal',
-  },
-  roles: {
-    participant: 'Peserta',
-    officer: 'Petugas/pembawa acara',
-    speaker: 'Penceramah',
-  },
+  levels: LEVEL_LABELS,
+  roles: ROLE_LABELS,
 };
 
 export const UINSU_CATEGORIES = {
@@ -56,36 +72,131 @@ export const UINSU_CATEGORIES = {
   other: ['kegiatan lainnya'],
 };
 
-export const UINSU_ROLE_KEYWORDS = {
-  [UINSU_WEIGHT_RULES.roles.participant]: ['peserta', 'ikut serta', 'mengikuti'],
-  [UINSU_WEIGHT_RULES.roles.officer]: ['ketua', 'sekretaris', 'bendahara', 'anggota', 'panitia', 'penyelenggara', 'pembawa acara'],
-  [UINSU_WEIGHT_RULES.roles.speaker]: ['penceramah', 'narasumber', 'pembicara', 'moderator', 'keynote speaker'],
+export const UINSU_ROLE_KEYWORDS: Record<RoleKey, string[]> = {
+  speaker: ['penceramah', 'narasumber', 'pembicara', 'moderator', 'keynote speaker'],
+  officer: ['ketua', 'sekretaris', 'bendahara', 'anggota', 'panitia', 'penyelenggara', 'pembawa acara'],
+  participant: ['peserta', 'ikut serta', 'mengikuti'],
 };
 
-export function detectLevel(text: string): string | null {
+/**
+ * The prompt asks the model for an English category enum
+ * (Workshop/Seminar/...), while the keyword lists are Indonesian. Without this
+ * map a valid "Certification" answer fell through to "Other" and lost its
+ * weight.
+ */
+const CATEGORY_ALIASES: Record<string, string> = {
+  workshop: 'Workshop',
+  pelatihan: 'Workshop',
+  training: 'Workshop',
+  seminar: 'Seminar',
+  webinar: 'Seminar',
+  competition: 'Competition',
+  kompetisi: 'Competition',
+  lomba: 'Competition',
+  contest: 'Competition',
+  certification: 'Certification',
+  sertifikasi: 'Certification',
+  'sertifikat keahlian': 'Certification',
+  committee: 'Committee',
+  panitia: 'Committee',
+  organization: 'Organization',
+  organisasi: 'Organization',
+  religious: 'Religious',
+  moral: 'Moral',
+  reasoning: 'Reasoning',
+  generalskill: 'GeneralSkill',
+  'general skill': 'GeneralSkill',
+  specificskill: 'SpecificSkill',
+  'specific skill': 'SpecificSkill',
+  other: 'Other',
+  'kegiatan lainnya': 'Other',
+};
+
+const LEVEL_ALIASES: Record<string, LevelKey> = {
+  international: 'international',
+  internasional: 'international',
+  national: 'national',
+  nasional: 'national',
+  regional: 'regional',
+  provinsi: 'regional',
+  propinsi: 'regional',
+  university: 'university',
+  universitas: 'university',
+  kampus: 'university',
+  local: 'local',
+  lokal: 'local',
+  jurusan: 'local',
+  prodi: 'local',
+};
+
+const ROLE_PATTERNS: Array<{ role: RoleKey; pattern: RegExp }> = [
+  {
+    role: 'speaker',
+    pattern: /(penceramah|narasumber|pembicara|moderator|keynote|speaker)/,
+  },
+  {
+    role: 'officer',
+    pattern: /(panitia|petugas|pembawa acara|officer|committee|organizer|ketua|sekretaris|bendahara|anggota)/,
+  },
+  {
+    role: 'participant',
+    pattern: /(peserta|partisipan|participant|attendee)/,
+  },
+];
+
+export function detectLevelKey(text?: string | null): LevelKey | null {
+  if (!text) return null;
   const lower = text.toLowerCase();
-  
-  if (lower.includes('nasional')) return UINSU_WEIGHT_RULES.levels.national;
-  if (lower.includes('regional') || lower.includes('propinsi') || lower.includes('provinsi')) return UINSU_WEIGHT_RULES.levels.regional;
-  if (lower.includes('universitas') || lower.includes('uinsu')) return UINSU_WEIGHT_RULES.levels.university;
-  if (lower.includes('lokal') || lower.includes('kampus') || lower.includes('jurusan') || lower.includes('prodi')) return UINSU_WEIGHT_RULES.levels.local;
-  
+
+  if (lower.includes('internasional') || lower.includes('international')) return 'international';
+  if (lower.includes('nasional') || lower.includes('national')) return 'national';
+  if (lower.includes('regional') || lower.includes('propinsi') || lower.includes('provinsi')) return 'regional';
+  if (lower.includes('universitas') || lower.includes('uinsu') || lower.includes('university')) return 'university';
+  if (lower.includes('lokal') || lower.includes('local') || lower.includes('kampus') || lower.includes('jurusan') || lower.includes('prodi')) return 'local';
+
   return null;
 }
 
-export function detectRole(text: string): string | null {
+export function normalizeLevelKey(value?: string | null): LevelKey | null {
+  if (!value) return null;
+  const lower = value.trim().toLowerCase();
+  if (lower === '' || lower === 'null') return null;
+  return LEVEL_ALIASES[lower] ?? detectLevelKey(lower);
+}
+
+export function detectRoleKey(text?: string | null): RoleKey | null {
+  if (!text) return null;
   const lower = text.toLowerCase();
-  
-  if (UINSU_ROLE_KEYWORDS[UINSU_WEIGHT_RULES.roles.speaker].some(k => lower.includes(k))) return UINSU_WEIGHT_RULES.roles.speaker;
-  if (UINSU_ROLE_KEYWORDS[UINSU_WEIGHT_RULES.roles.officer].some(k => lower.includes(k))) return UINSU_WEIGHT_RULES.roles.officer;
-  if (UINSU_ROLE_KEYWORDS[UINSU_WEIGHT_RULES.roles.participant].some(k => lower.includes(k))) return UINSU_WEIGHT_RULES.roles.participant;
-  
+
+  for (const { role, pattern } of ROLE_PATTERNS) {
+    if (pattern.test(lower)) return role;
+  }
+
   return null;
 }
 
-export function getCategoryFromActivity(activity: string): string {
+export function normalizeRoleKey(value?: string | null): RoleKey | null {
+  if (!value) return null;
+  const lower = value.trim().toLowerCase();
+  if (lower === '' || lower === 'null') return null;
+  return detectRoleKey(lower);
+}
+
+/**
+ * AI reasoning often states the role explicitly ("sebagai Panitia"), which the
+ * classifier never used before. Only the "sebagai <role>" phrase is trusted so
+ * incidental mentions (e.g. "dengan narasumber X") do not change the weight.
+ */
+export function detectRoleInReason(reason?: string | null): RoleKey | null {
+  if (!reason) return null;
+  const match = /sebagai\s+([a-z\s]{3,40})/i.exec(reason);
+  return match ? detectRoleKey(match[1]) : null;
+}
+
+export function getCategoryFromActivity(activity?: string | null): string | null {
+  if (!activity) return null;
   const lower = activity.toLowerCase();
-  
+
   if (UINSU_CATEGORIES.seminar.some(k => lower.includes(k))) return 'Seminar';
   if (UINSU_CATEGORIES.workshop.some(k => lower.includes(k))) return 'Workshop';
   if (UINSU_CATEGORIES.competition.some(k => lower.includes(k))) return 'Competition';
@@ -97,66 +208,62 @@ export function getCategoryFromActivity(activity: string): string {
   if (UINSU_CATEGORIES.reasoning_activities.some(k => lower.includes(k))) return 'Reasoning';
   if (UINSU_CATEGORIES.general_skills.some(k => lower.includes(k))) return 'GeneralSkill';
   if (UINSU_CATEGORIES.specific_skills.some(k => lower.includes(k))) return 'SpecificSkill';
-  
-  return 'Seminar';
+
+  return null;
+}
+
+export function normalizeCategory(value?: string | null): string | null {
+  if (!value) return null;
+  const lower = value.trim().toLowerCase();
+  if (lower === '' || lower === 'null') return null;
+  return CATEGORY_ALIASES[lower] ?? getCategoryFromActivity(lower);
+}
+
+function roleWeight(level: string | null, role: string | null): number | null {
+  if (!level || !role) return null;
+  if (level === 'international') return null;
+
+  const levelWeights = UINSU_WEIGHTS[level as WeightedLevel];
+  if (!levelWeights) return null;
+
+  return levelWeights[role as RoleKey] ?? null;
 }
 
 export function getWeightFromRules(
-  category: string,
-  level: string | null,
-  role: string | null,
+  category: string | null,
+  level: LevelKey | string | null,
+  role: RoleKey | string | null,
   durationHours?: number | null
 ): number {
-  const lowerCategory = category.toLowerCase();
-  const lowerLevel = level?.toLowerCase();
+  const lowerCategory = (category ?? '').toLowerCase();
+  const lowerLevel = (level ?? '').toLowerCase();
   const hours = durationHours ?? undefined;
-  
+
   if (lowerCategory === 'seminar' || lowerCategory === 'webinar') {
     return 1;
   }
-  
+
   if (lowerCategory === 'workshop') {
-    if (hours && hours > 8) {
-      return 2;
-    }
-    return 1;
+    return hours && hours > 8 ? 2 : 1;
   }
-  
+
   if (lowerCategory === 'competition' || lowerCategory === 'lomba') {
-    if (lowerLevel === UINSU_WEIGHT_RULES.levels.national) return 2;
-    if (lowerLevel === UINSU_WEIGHT_RULES.levels.regional) return 1;
-    if (lowerLevel === UINSU_WEIGHT_RULES.levels.university) return 1;
-    if (lowerLevel === UINSU_WEIGHT_RULES.levels.local) return 1;
+    if (lowerLevel === 'international' || lowerLevel === 'internasional') return 3;
+    if (lowerLevel === 'national' || lowerLevel === 'nasional') return 2;
     return 1;
   }
-  
+
   if (lowerCategory === 'certification') {
     return 3;
   }
-  
-  if (lowerCategory === 'religious' || lowerCategory === 'moral') {
-    if (level && role) {
-      const levelWeights = UINSU_WEIGHTS[level as keyof typeof UINSU_WEIGHTS];
-      if (levelWeights && levelWeights[role as keyof typeof levelWeights]) {
-        return levelWeights[role as keyof typeof levelWeights];
-      }
-    }
-    return 1;
+
+  if (lowerCategory === 'religious' || lowerCategory === 'moral' || lowerCategory === 'reasoning') {
+    return roleWeight(level, role) ?? 1;
   }
-  
-  if (lowerCategory === 'reasoning') {
-    if (level && role) {
-      const levelWeights = UINSU_WEIGHTS[level as keyof typeof UINSU_WEIGHTS];
-      if (levelWeights && levelWeights[role as keyof typeof levelWeights]) {
-        return levelWeights[role as keyof typeof levelWeights];
-      }
-    }
-    return 1;
-  }
-  
-  if (lowerCategory === 'generalSkill' || lowerCategory === 'specificSkill') {
+
+  if (lowerCategory === 'generalskill' || lowerCategory === 'specificskill') {
     return 2;
   }
-  
+
   return 1;
 }

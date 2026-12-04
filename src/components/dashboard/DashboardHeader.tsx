@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Bell, LogOut, User, CheckCheck } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
-import { BrandMark } from '@/components/ui';
+import { BrandMark, ThemeToggleButton } from '@/components/ui';
 import type { Notification, Profile } from '@/types/database';
 
 export interface DashboardHeaderProps {
@@ -81,29 +81,31 @@ export function DashboardHeader({
   const unread = notifications.filter(n => !n.is_read).length;
 
   return (
-    <header className="sticky top-0 z-40 glass shadow-soft-sm">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <Link href="/" className="flex items-center gap-3 group">
+    <header className="bento-topbar">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-3">
+        {/* Left: Brand & Role Segmented Pill */}
+        <div className="flex items-center gap-3 min-w-0">
+          <Link href="/" className="flex items-center gap-2.5 group shrink-0">
             <BrandMark />
-            <div className="hidden sm:block">
-              <div className="flex items-center gap-2">
-                <span className="text-lg font-display font-semibold text-green-950 leading-none">
-                  Certi<span className="text-green-700">AI</span>
-                </span>
-                <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-green-100 text-green-800 border border-green-200 uppercase tracking-widest">
-                  UINSU
-                </span>
-              </div>
-              <p className="text-[12px] text-ink-soft font-medium uppercase tracking-wider mt-1">
-                {roleLabel}
-              </p>
-            </div>
+            <span className="font-display text-lg font-extrabold tracking-tight text-[var(--ink)] leading-none">
+              Certi<span className="text-[var(--bento-cyan)]">AI</span>
+            </span>
           </Link>
-          <span className="hidden lg:block text-[15px] font-semibold text-ink">{title}</span>
+
+          <div className="hidden md:flex items-center gap-2 pl-3 border-l border-[var(--line)] min-w-0">
+            <span className="bento-eyebrow text-[var(--ink)]">
+              {roleLabel}
+            </span>
+            {title && (
+              <span className="hidden xl:inline-block text-sm font-semibold text-[var(--soft)] truncate">
+                {title}
+              </span>
+            )}
+          </div>
         </div>
 
-        <div className="flex items-center gap-3">
+        {/* Right: Actions & User Identity Pill */}
+        <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
           {showNotifications && (
             <div className="relative" ref={notifRef}>
               <button
@@ -111,54 +113,67 @@ export function DashboardHeader({
                 onClick={() => setShowNotif(!showNotif)}
                 aria-label="Notifikasi"
                 aria-expanded={showNotif}
-                className="p-2.5 rounded-full bg-white border border-line text-ink-soft hover:text-green-800 hover:border-green-200 transition-all relative cursor-pointer"
+                className="bento-theme-btn relative"
               >
-                <Bell className="w-5 h-5" />
+                <Bell className="w-4 h-4" />
                 {unread > 0 && (
-                  <span className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-red-500 text-[11px] font-semibold text-white flex items-center justify-center">
+                  <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[var(--red)] text-[10px] font-mono font-bold text-white flex items-center justify-center tabular-nums">
                     {unread}
                   </span>
                 )}
               </button>
 
               {showNotif && (
-                <div className="absolute right-0 mt-3 w-80 md:w-96 bg-white border border-green-200 rounded-[20px] p-4 shadow-soft z-50 animate-fade-in-scale">
-                  <div className="flex items-center justify-between border-b border-line pb-2.5 mb-3">
-                    <h3 className="font-display font-semibold text-[15px] text-green-950">Notifikasi</h3>
+                <div className="bento-card absolute right-0 mt-2.5 w-80 md:w-96 p-4 z-50 animate-fade-in-scale shadow-lg">
+                  <div className="flex items-center justify-between border-b border-[var(--line)] pb-2.5 mb-3">
+                    <div className="flex items-center gap-2">
+                      <span className="bento-eyebrow">Notifikasi</span>
+                      {unread > 0 && (
+                        <span className="text-xs font-mono font-semibold text-[var(--soft)] tabular-nums">
+                          {unread} baru
+                        </span>
+                      )}
+                    </div>
                     {unread > 0 && (
                       <button
                         type="button"
                         onClick={markAllRead}
-                        className="text-[13px] text-green-700 hover:text-green-800 font-semibold inline-flex items-center gap-1"
+                        className="text-xs font-semibold text-[var(--ink)] hover:opacity-75 inline-flex items-center gap-1 cursor-pointer"
                       >
-                        <CheckCheck className="w-4 h-4" />
-                        Tandai semua dibaca
+                        <CheckCheck className="w-3.5 h-3.5" />
+                        Tandai dibaca
                       </button>
                     )}
                   </div>
-                  <div className="max-h-60 overflow-y-auto space-y-2 pr-1">
+                  <div className="max-h-64 overflow-y-auto space-y-2 pr-1">
                     {notifications.length === 0 ? (
-                      <p className="text-[14px] text-ink-soft py-6 text-center">Tidak ada notifikasi.</p>
+                      <p className="text-sm text-[var(--soft)] py-6 text-center">
+                        Belum ada notifikasi masuk.
+                      </p>
                     ) : (
                       notifications.map(notif => (
                         <button
                           key={notif.id}
                           type="button"
                           onClick={() => !notif.is_read && markRead(notif.id)}
-                          className={`w-full text-left p-3 rounded-[12px] border text-[14px] cursor-pointer transition-all ${
+                          className={`w-full text-left p-3 rounded-[14px] border text-sm cursor-pointer transition-colors ${
                             notif.is_read
-                              ? 'bg-bg-soft border-line text-ink-soft'
-                              : 'bg-green-100/40 border-green-200 text-ink shadow-soft-sm'
+                              ? 'bg-[var(--surface-alt)] border-[var(--line)] text-[var(--soft)]'
+                              : 'bg-[var(--surface)] border-[var(--edge)] text-[var(--ink)]'
                           }`}
                         >
-                          <div className="flex items-start justify-between gap-1">
-                            <span className="font-semibold text-ink">{notif.title}</span>
+                          <div className="flex items-start justify-between gap-2">
+                            <span className="font-semibold text-[var(--ink)] leading-snug">
+                              {notif.title}
+                            </span>
                             {!notif.is_read && (
-                              <span className="w-1.5 h-1.5 rounded-full bg-green-700 flex-shrink-0 mt-1" />
+                              <span className="w-2 h-2 rounded-full bg-[var(--bento-cyan)] shrink-0 mt-1" />
                             )}
                           </div>
-                          <p className="text-ink-soft mt-1 text-[13px] leading-relaxed">{notif.message}</p>
-                          <span className="text-[12px] text-ink-soft/70 block mt-2 font-medium">
+                          <p className="text-[var(--soft)] mt-1 text-xs leading-relaxed">
+                            {notif.message}
+                          </p>
+                          <span className="text-[11px] font-mono text-[var(--muted)] block mt-1.5 tabular-nums">
                             {new Date(notif.created_at).toLocaleTimeString([], {
                               hour: '2-digit',
                               minute: '2-digit',
@@ -173,22 +188,27 @@ export function DashboardHeader({
             </div>
           )}
 
-          <div className="hidden sm:flex items-center gap-3 pl-4 border-l border-line">
-            <div className="w-9 h-9 rounded-full bg-green-100 flex items-center justify-center text-green-700">
-              <User className="w-4 h-4" />
+          {/* User Identity Pill */}
+          <div className="hidden sm:flex items-center gap-2.5 pl-1.5 pr-3.5 py-1 rounded-full border-[1.25px] border-[var(--edge)] bg-[var(--surface)]">
+            <div className="w-7 h-7 rounded-full bg-[var(--bento-dark)] text-[var(--bento-dark-ink)] flex items-center justify-center shrink-0">
+              <User className="w-3.5 h-3.5" />
             </div>
-            <div className="text-left">
-              <p className="text-[14px] font-semibold text-ink leading-tight">{profile?.full_name}</p>
-              <p className="text-[12px] text-ink-soft font-medium">
+            <div className="text-left leading-tight max-w-[160px]">
+              <p className="text-xs font-bold text-[var(--ink)] truncate">
+                {profile?.full_name || 'Pengguna'}
+              </p>
+              <p className="text-[10.5px] font-mono text-[var(--soft)] truncate tabular-nums">
                 {profile?.student_number || profile?.lecturer_number || profile?.role}
               </p>
             </div>
           </div>
 
+          <ThemeToggleButton />
+
           <button
             type="button"
             onClick={handleLogout}
-            className="p-2.5 rounded-full bg-white border border-line text-ink-soft hover:text-red-600 hover:border-red-200 hover:bg-red-50 transition-all flex items-center justify-center cursor-pointer"
+            className="bento-theme-btn hover:!border-[var(--red)] hover:!text-[var(--red)] hover:!bg-[var(--pink)]"
             title="Keluar"
             aria-label="Keluar"
           >

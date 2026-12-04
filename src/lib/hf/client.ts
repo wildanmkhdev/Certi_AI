@@ -6,17 +6,19 @@
  * primary AI provider (Gemini) fails with retryable errors.
  *
  * Env vars (server-side only):
- *   HF_TOKEN    — required Hugging Face API token (Bearer). Never logged.
- *   HF_MODEL    — model id, default "Qwen/Qwen3-VL-30B-A3B-Instruct".
- *   HF_BASE_URL — optional endpoint override.
- *                 Default: https://api-inference.huggingface.co
- *                 (classic Inference API → /models/{model}/v1/chat/completions)
- *                 Set to https://router.huggingface.co/v1 to use Inference
- *                 Providers (OpenAI-compatible router).
+ *   HF_TOKEN: required Hugging Face API token (Bearer). Never logged.
+ *   HF_MODEL: model id, default "Qwen/Qwen3-VL-30B-A3B-Instruct".
+ *   HF_BASE_URL: optional endpoint override.
+ *                 Default: https://router.huggingface.co/v1
+ *                 (Inference Providers, OpenAI-compatible → /chat/completions)
+ *                 Set to https://api-inference.huggingface.co only if you host
+ *                 a private Inference Endpoint at the classic host.
  */
 
 export const HF_DEFAULT_MODEL = 'Qwen/Qwen3-VL-30B-A3B-Instruct';
-export const HF_DEFAULT_BASE_URL = 'https://api-inference.huggingface.co';
+// The classic api-inference host no longer resolves; Inference Providers is the
+// supported OpenAI-compatible endpoint.
+export const HF_DEFAULT_BASE_URL = 'https://router.huggingface.co/v1';
 export const HF_DEFAULT_TIMEOUT_MS = 80 * 1000;
 
 export function getHfModel(): string {

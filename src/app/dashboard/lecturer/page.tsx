@@ -7,7 +7,6 @@ import {
   FileText,
   Clock,
   CheckCircle,
-  XCircle,
   Loader2,
   Calendar,
   Layers,
@@ -17,14 +16,24 @@ import {
   ThumbsUp,
   ThumbsDown,
   RefreshCw,
-  Star,
+  Award,
   Search,
   User,
+  Users,
 } from 'lucide-react';
 import { Certificate, Profile, CertificateAIAnalysis } from '@/types/database';
 import { DashboardHeader } from '@/components/dashboard/DashboardHeader';
-import { StatCard } from '@/components/dashboard/StatCard';
-import { Button, Input, Modal, Badge, Alert, Skeleton } from '@/components/ui';
+import {
+  Button,
+  Input,
+  Modal,
+  Badge,
+  Alert,
+  Skeleton,
+  BentoDonut,
+  BentoPulseBadge,
+  BentoArrowButton,
+} from '@/components/ui';
 
 interface CertificateWithStudent extends Certificate {
   student: {
@@ -199,65 +208,152 @@ export default function LecturerDashboard() {
   const statsPending = pendingCerts.length;
   const statsApproved = historyCerts.filter(c => c.status === 'approved').length;
   const statsRejected = historyCerts.filter(c => c.status === 'rejected').length;
+  const totalReviewed = statsApproved + statsRejected;
+  const approvalRate = totalReviewed > 0 ? Math.round((statsApproved / totalReviewed) * 100) : 0;
+  const uniqueStudents = new Set(
+    [...pendingCerts, ...historyCerts].map(c => c.student_id)
+  ).size;
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-bg-soft flex flex-col">
-        <div className="h-16 bg-white border-b border-line animate-shimmer" />
-        <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-          <div className="grid grid-cols-3 gap-4">
-            {[...Array(3)].map((_, i) => (
-              <Skeleton key={i} className="h-28 rounded-[20px]" />
-            ))}
+      <div className="min-h-screen bg-[var(--bg)] flex flex-col">
+        <div className="h-16 bg-[var(--surface)] border-b border-[var(--line)] animate-shimmer" />
+        <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-7 space-y-6">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <Skeleton className="h-44 rounded-[22px] lg:col-span-4" />
+            <Skeleton className="h-44 rounded-[22px] lg:col-span-3" />
+            <Skeleton className="h-44 rounded-[22px] lg:col-span-3" />
+            <Skeleton className="h-44 rounded-[22px] lg:col-span-2" />
           </div>
-          <Skeleton className="h-96 rounded-[20px]" />
+          <Skeleton className="h-96 rounded-[22px]" />
         </main>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-bg-soft text-ink flex flex-col">
-      <DashboardHeader profile={profile} title="Dasbor" roleLabel="Dasbor Dosen Verifikator" />
+    <div className="min-h-screen bg-[var(--bg)] text-[var(--ink)] flex flex-col">
+      <DashboardHeader profile={profile} title="Antrean Verifikasi" roleLabel="Dosen Verifikator" />
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-        {/* Stats */}
-        <div className="grid grid-cols-3 gap-4">
-          <StatCard title="Menunggu Tinjauan" value={statsPending} icon={Clock} variant="warning" />
-          <StatCard title="Disetujui" value={statsApproved} icon={CheckCircle} variant="success" />
-          <StatCard title="Ditolak" value={statsRejected} icon={XCircle} variant="error" />
-        </div>
-
-        {/* Worklist */}
-        <div className="card p-6">
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between pb-4 border-b border-line mb-6 gap-4">
-            {/* Tabs */}
-            <div className="flex gap-2 p-1 bg-green-100 rounded-[14px] border border-line self-start">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+        {/* Top Asymmetric Bento KPI Row */}
+        <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-4">
+          {/* Col 1-4: Jet Black Hero Header */}
+          <div className="bento-dark sm:col-span-2 lg:col-span-4 p-6 flex flex-col justify-between gap-4">
+            <div className="space-y-2">
+              <span className="bento-eyebrow text-[#00D4FF]">VERIFIKATOR DOSEN</span>
+              <h1 className="font-display text-2xl font-extrabold text-[var(--bento-dark-ink)] leading-tight truncate">
+                {profile?.full_name || 'Dosen Verifikator'}
+              </h1>
+              <p className="text-xs font-mono text-[var(--bento-dark-soft)] tabular-nums">
+                NIDN {profile?.lecturer_number || '-'} · {totalReviewed} tinjauan selesai
+              </p>
+            </div>
+            <div className="flex items-center justify-between pt-3 border-t border-white/10">
+              <span className="text-xs text-[var(--bento-dark-soft)]">
+                Sinkronisasi antrean realtime
+              </span>
               <button
-                onClick={() => setActiveTab('pending')}
-                className={`flex items-center gap-2 px-4 py-2 min-h-[44px] rounded-[10px] text-[14px] font-semibold transition-all duration-300 cursor-pointer ${
-                  activeTab === 'pending'
-                    ? 'bg-green-800 text-white shadow-soft-sm'
-                    : 'text-ink-soft hover:text-ink'
-                }`}
+                type="button"
+                onClick={fetchQueues}
+                aria-label="Segarkan antrean"
+                className="bento-arrow-btn"
               >
-                <ClipboardList className="w-4 h-4" />
+                <RefreshCw className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </div>
+
+          {/* Col 5-7: Solar Yellow Pending Queue */}
+          <div className="bento-yellow lg:col-span-3 p-6 flex flex-col justify-between gap-4">
+            <div className="flex items-start justify-between gap-3">
+              <span className="bento-eyebrow">MENUNGGU TINJAUAN</span>
+              <BentoPulseBadge size={38} active={statsPending > 0} />
+            </div>
+            <div className="flex items-end justify-between gap-2">
+              <div>
+                <div className="font-display text-4xl sm:text-[42px] font-extrabold leading-none tabular-nums">
+                  {statsPending}
+                </div>
+                <p className="text-xs font-semibold opacity-75 mt-1.5">
+                  {statsPending > 0 ? 'Perlu keputusan Anda' : 'Semua antrean bersih'}
+                </p>
+              </div>
+              {statsPending > 0 && (
+                <BentoArrowButton
+                  onClick={() => setActiveTab('pending')}
+                  ariaLabel="Lihat antrean tinjauan"
+                />
+              )}
+            </div>
+          </div>
+
+          {/* Col 8-10: Soft Sage Approved Stats with BentoDonut */}
+          <div className="bento-sage lg:col-span-3 p-6 flex flex-col justify-between gap-4">
+            <div className="flex items-start justify-between gap-3">
+              <span className="bento-eyebrow">DISETUJUI</span>
+              <BentoDonut
+                percent={approvalRate}
+                size={60}
+                strokeWidth={6}
+                accentColor="var(--green)"
+                trackColor="var(--ink)"
+                label={`${approvalRate}%`}
+              />
+            </div>
+            <div>
+              <div className="font-display text-4xl font-extrabold leading-none tabular-nums text-[var(--ink)]">
+                {statsApproved}
+              </div>
+              <p className="text-xs text-[var(--soft)] mt-1.5 tabular-nums">
+                {statsRejected} ditolak dari {totalReviewed} tinjauan
+              </p>
+            </div>
+          </div>
+
+          {/* Col 11-12: Soft Lilac Total Students */}
+          <div className="bento-lilac sm:col-span-2 lg:col-span-2 p-6 flex flex-col justify-between gap-4">
+            <div className="flex items-start justify-between gap-2">
+              <span className="bento-eyebrow">MAHASISWA</span>
+              <div className="w-8 h-8 rounded-full bg-[var(--surface)]/80 border border-[var(--edge)]/20 flex items-center justify-center shrink-0">
+                <Users className="w-3.5 h-3.5 text-[var(--ink)]" />
+              </div>
+            </div>
+            <div>
+              <div className="font-display text-4xl font-extrabold leading-none tabular-nums text-[var(--ink)]">
+                {uniqueStudents}
+              </div>
+              <p className="text-xs text-[var(--soft)] mt-1.5">
+                Mahasiswa terdata
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* Worklist Bento Panel */}
+        <section className="bento-card p-5 sm:p-6 space-y-6">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between pb-4 border-b border-[var(--line)] gap-4">
+            {/* Segmented Bento Tabs */}
+            <div className="bento-nav-pill self-start max-w-full overflow-x-auto">
+              <button
+                type="button"
+                onClick={() => setActiveTab('pending')}
+                className={`bento-nav-item ${activeTab === 'pending' ? 'on' : ''}`}
+              >
+                <ClipboardList className="w-3.5 h-3.5" />
                 Antrian Tinjauan ({pendingCerts.length})
               </button>
               <button
+                type="button"
                 onClick={() => setActiveTab('history')}
-                className={`flex items-center gap-2 px-4 py-2 min-h-[44px] rounded-[10px] text-[14px] font-semibold transition-all duration-300 cursor-pointer ${
-                  activeTab === 'history'
-                    ? 'bg-green-800 text-white shadow-soft-sm'
-                    : 'text-ink-soft hover:text-ink'
-                }`}
+                className={`bento-nav-item ${activeTab === 'history' ? 'on' : ''}`}
               >
-                <Clock className="w-4 h-4" />
+                <Clock className="w-3.5 h-3.5" />
                 Riwayat Tinjauan ({historyCerts.length})
               </button>
             </div>
 
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2.5">
               <div className="flex-1 lg:w-72">
                 <Input
                   placeholder="Cari mahasiswa, NIM, kegiatan..."
@@ -279,62 +375,80 @@ export default function LecturerDashboard() {
 
           {/* Content */}
           {filteredList.length === 0 ? (
-            <div className="text-center py-20">
-              <div className="w-20 h-20 rounded-full bg-bg-soft flex items-center justify-center text-ink-soft/50 mx-auto mb-4 border-2 border-line">
-                <CheckCircle className="w-10 h-10" />
+            <div className="text-center py-16 px-4 rounded-[18px] bg-[var(--surface-alt)] border border-dashed border-[var(--line)]">
+              <div className="w-14 h-14 rounded-full bg-[var(--surface)] border border-[var(--line)] flex items-center justify-center text-[var(--soft)] mx-auto mb-3.5">
+                <CheckCircle className="w-6 h-6" />
               </div>
-              <h4 className="font-display text-[17px] font-semibold text-green-950">
-                {activeTab === 'pending' ? 'Semua Bersih!' : 'Belum Ada Riwayat'}
-              </h4>
-              <p className="text-ink-soft text-[15px] mt-2 max-w-sm mx-auto font-medium">
+              <h3 className="font-display text-base font-bold text-[var(--ink)]">
+                {activeTab === 'pending' ? 'Antrean Verifikasi Bersih' : 'Belum Ada Riwayat Tinjauan'}
+              </h3>
+              <p className="text-[var(--soft)] text-sm mt-1.5 max-w-sm mx-auto leading-relaxed">
                 {activeTab === 'pending'
-                  ? 'Tidak ada sertifikat yang menunggu verifikasi saat ini.'
-                  : 'Belum ada sertifikat yang telah selesai Anda tinjau.'}
+                  ? 'Tidak ada sertifikat mahasiswa yang menunggu verifikasi saat ini.'
+                  : 'Sertifikat yang telah Anda setujui atau tolak akan muncul di tab ini.'}
               </p>
             </div>
           ) : (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
               {filteredList.map(cert => (
-                <div
+                <article
                   key={cert.id}
-                  className="card-hover p-5 space-y-4 animate-fade-in"
+                  className="bento-card p-5 flex flex-col justify-between gap-4 hover:-translate-y-0.5 animate-fade-in"
                 >
-                  {/* Student info */}
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center text-green-800">
-                        <User className="w-5 h-5" />
+                  <div className="space-y-3.5">
+                    {/* Student Header */}
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="w-9 h-9 rounded-full bg-[var(--bento-dark)] text-[var(--bento-dark-ink)] flex items-center justify-center shrink-0">
+                          <User className="w-4 h-4" />
+                        </div>
+                        <div className="min-w-0">
+                          <p className="font-bold text-[var(--ink)] text-sm truncate">
+                            {cert.student?.full_name}
+                          </p>
+                          <p className="text-xs font-mono text-[var(--soft)] tabular-nums">
+                            NIM {cert.student?.student_number}
+                          </p>
+                        </div>
                       </div>
-                      <div>
-                        <p className="font-semibold text-ink text-[15px]">{cert.student?.full_name}</p>
-                        <p className="text-[13px] text-ink-soft font-medium">NIM: {cert.student?.student_number}</p>
-                      </div>
-                    </div>
-                    {activeTab === 'history' && (
-                      <Badge variant={cert.status === 'approved' ? 'success' : 'error'}>
-                        {cert.status === 'approved' ? 'Disetujui' : 'Ditolak'}
-                      </Badge>
-                    )}
-                  </div>
-
-                  {/* Certificate info */}
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between">
-                      <p className="font-semibold text-ink truncate">{cert.title || cert.file_name}</p>
-                    </div>
-                    <p className="text-[13px] text-ink-soft truncate">{cert.organizer || '-'}</p>
-                    <div className="flex items-center gap-2 flex-wrap">
-                      {cert.category && <Badge variant="uinsu" size="sm">{cert.category}</Badge>}
-                      {activeTab === 'history' && (
-                        <Badge variant="default" size="sm">Bobot: {cert.final_weight}</Badge>
+                      {activeTab === 'history' ? (
+                        <Badge variant={cert.status === 'approved' ? 'success' : 'error'}>
+                          {cert.status === 'approved' ? 'Disetujui' : 'Ditolak'}
+                        </Badge>
+                      ) : (
+                        <span className="bento-eyebrow">PERLU TINJAU</span>
                       )}
+                    </div>
+
+                    {/* Certificate info */}
+                    <div className="space-y-1.5 pt-2 border-t border-[var(--line)]">
+                      <h3 className="font-display text-base font-bold text-[var(--ink)] leading-snug line-clamp-2">
+                        {cert.title || cert.file_name}
+                      </h3>
+                      <p className="text-xs text-[var(--soft)] truncate">
+                        {cert.organizer || 'Penyelenggara belum teridentifikasi'}
+                      </p>
+                      <div className="flex items-center gap-2 flex-wrap pt-1">
+                        {cert.category && (
+                          <span className="bento-eyebrow text-[var(--ink)]">{cert.category}</span>
+                        )}
+                        {activeTab === 'history' && (
+                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[var(--surface-alt)] border border-[var(--line)] text-xs font-mono font-bold text-[var(--ink)] tabular-nums">
+                            Bobot {cert.final_weight}
+                          </span>
+                        )}
+                      </div>
                     </div>
                   </div>
 
                   {/* Actions */}
-                  <div className="flex items-center justify-between pt-3 border-t border-line">
-                    <span className="text-[13px] text-ink-soft/70">
-                      {new Date(cert.created_at).toLocaleDateString('id-ID')}
+                  <div className="flex items-center justify-between pt-3 border-t border-[var(--line)]">
+                    <span className="text-xs font-mono text-[var(--muted)] tabular-nums">
+                      {new Date(cert.created_at).toLocaleDateString('id-ID', {
+                        day: 'numeric',
+                        month: 'short',
+                        year: 'numeric',
+                      })}
                     </span>
                     <Button
                       variant={activeTab === 'pending' ? 'primary' : 'secondary'}
@@ -345,11 +459,11 @@ export default function LecturerDashboard() {
                       {activeTab === 'pending' ? 'Tinjau' : 'Detail'}
                     </Button>
                   </div>
-                </div>
+                </article>
               ))}
             </div>
           )}
-        </div>
+        </section>
       </main>
 
       {/* Review Modal */}
@@ -366,93 +480,91 @@ export default function LecturerDashboard() {
       >
         {loadingModal ? (
           <div className="py-24 flex flex-col items-center justify-center">
-            <Loader2 className="w-8 h-8 text-green-800 animate-spin mb-4" />
-            <span className="text-ink-soft text-[15px] font-semibold">Memuat data tinjauan...</span>
+            <Loader2 className="w-8 h-8 text-[var(--bento-cyan)] animate-spin mb-3" />
+            <span className="text-[var(--soft)] text-sm font-semibold">Memuat data tinjauan...</span>
           </div>
         ) : (
           selectedCert && (
-            <div className="p-6 grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <div className="p-6 grid grid-cols-1 lg:grid-cols-2 gap-6">
               {/* Preview */}
-              <div className="flex flex-col space-y-4">
-                <h4 className="font-semibold text-ink-soft/70 text-[13px] uppercase tracking-wider">Berkas Sertifikat Asli</h4>
+              <div className="flex flex-col space-y-3">
+                <span className="bento-eyebrow self-start">BERKAS SERTIFIKAT ASLI</span>
                 {signedUrl ? (
-                  <div className="border border-line rounded-[20px] bg-bg-soft overflow-hidden flex-1 min-h-[350px] relative flex flex-col items-center justify-center p-6 text-center">
+                  <div className="border border-[var(--line)] rounded-[18px] bg-[var(--surface-alt)] overflow-hidden flex-1 min-h-[340px] relative flex flex-col items-center justify-center p-5 text-center">
                     {selectedCert.file_type.startsWith('image/') ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
                         src={signedUrl}
                         alt="Sertifikat Asli"
-                        className="object-contain max-h-[400px] w-full shadow-sm rounded-[10px]"
+                        className="object-contain max-h-[400px] w-full rounded-[12px]"
                       />
                     ) : (
                       <div className="space-y-4">
-                        <div className="w-16 h-16 bg-white border border-line text-red-500 rounded-[20px] flex items-center justify-center mx-auto shadow-md">
-                          <FileText className="w-8 h-8" />
+                        <div className="w-14 h-14 bg-[var(--surface)] border border-[var(--line)] text-[var(--red)] rounded-[16px] flex items-center justify-center mx-auto">
+                          <FileText className="w-7 h-7" />
                         </div>
                         <div>
-                          <p className="font-semibold text-ink">Dokumen Format PDF</p>
-                          <p className="text-ink-soft text-[13px] mt-1 font-medium">
-                            Unduh untuk membaca berkas PDF secara lengkap.
+                          <p className="font-bold text-[var(--ink)]">Dokumen Format PDF</p>
+                          <p className="text-[var(--soft)] text-xs mt-1">
+                            Buka di tab baru untuk membaca berkas PDF secara lengkap.
                           </p>
                         </div>
                         <a
                           href={signedUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-2 px-5 py-2.5 min-h-[44px] bg-green-700 hover:bg-green-800 text-white rounded-full text-[13px] font-semibold transition-all shadow-md"
+                          className="btn-primary px-5 inline-flex"
                         >
                           <ExternalLink className="w-4 h-4" />
-                          Unduh Dokumen
+                          Buka Dokumen
                         </a>
                       </div>
                     )}
                   </div>
                 ) : (
-                  <div className="border border-line border-dashed rounded-[20px] p-10 text-center text-ink-soft/70 font-semibold">
+                  <div className="border border-[var(--line)] border-dashed rounded-[18px] p-10 text-center text-[var(--soft)] text-sm font-semibold">
                     Gagal memuat berkas.
                   </div>
                 )}
               </div>
 
               {/* Right side */}
-              <div className="space-y-6">
+              <div className="space-y-4">
                 {/* Info */}
-                <div className="bg-white border border-line rounded-[14px] p-5 space-y-4">
-                  <h4 className="font-semibold text-ink text-[13px] uppercase tracking-wider border-b border-line pb-2">
-                    Informasi Kegiatan
-                  </h4>
-                  <div className="space-y-3 text-[15px]">
-                    <div className="grid grid-cols-3">
-                      <span className="text-ink-soft/70 font-semibold uppercase text-[12px]">Nama Berkas</span>
-                      <span className="text-ink col-span-2 truncate font-medium">{selectedCert.file_name}</span>
+                <div className="bg-[var(--surface)] border border-[var(--line)] rounded-[16px] p-4 space-y-3">
+                  <span className="bento-eyebrow">INFORMASI KEGIATAN</span>
+                  <div className="space-y-2.5 text-sm">
+                    <div className="grid grid-cols-3 gap-2">
+                      <span className="text-[var(--soft)] font-mono uppercase text-[11px]">Berkas</span>
+                      <span className="text-[var(--ink)] col-span-2 truncate">{selectedCert.file_name}</span>
                     </div>
-                    <div className="grid grid-cols-3">
-                      <span className="text-ink-soft/70 font-semibold uppercase text-[12px]">Judul Kegiatan</span>
-                      <span className="text-ink col-span-2 font-semibold">{selectedCert.title || '-'}</span>
+                    <div className="grid grid-cols-3 gap-2">
+                      <span className="text-[var(--soft)] font-mono uppercase text-[11px]">Kegiatan</span>
+                      <span className="text-[var(--ink)] col-span-2 font-semibold">{selectedCert.title || '-'}</span>
                     </div>
-                    <div className="grid grid-cols-3">
-                      <span className="text-ink-soft/70 font-semibold uppercase text-[12px]">Penyelenggara</span>
-                      <span className="text-ink col-span-2 font-medium">{selectedCert.organizer || '-'}</span>
+                    <div className="grid grid-cols-3 gap-2">
+                      <span className="text-[var(--soft)] font-mono uppercase text-[11px]">Penyelenggara</span>
+                      <span className="text-[var(--ink)] col-span-2">{selectedCert.organizer || '-'}</span>
                     </div>
-                    <div className="grid grid-cols-3">
-                      <span className="text-ink-soft/70 font-semibold uppercase text-[12px]">Kategori</span>
+                    <div className="grid grid-cols-3 gap-2">
+                      <span className="text-[var(--soft)] font-mono uppercase text-[11px]">Kategori</span>
                       <span className="col-span-2">
                         {selectedCert.category ? (
                           <Badge variant="uinsu">{selectedCert.category}</Badge>
                         ) : (
-                          <span className="text-ink-soft/70">Belum Terdeteksi</span>
+                          <span className="text-[var(--soft)] text-xs">Belum Terdeteksi</span>
                         )}
                       </span>
                     </div>
-                    <div className="grid grid-cols-3">
-                      <span className="text-ink-soft/70 font-semibold uppercase text-[12px]">Tanggal & Durasi</span>
-                      <span className="text-ink col-span-2 flex items-center gap-4 font-medium">
-                        <span className="flex items-center gap-1">
-                          <Calendar className="w-3.5 h-3.5 text-ink-soft/70" />
+                    <div className="grid grid-cols-3 gap-2">
+                      <span className="text-[var(--soft)] font-mono uppercase text-[11px]">Tanggal &amp; Jam</span>
+                      <span className="text-[var(--ink)] col-span-2 flex items-center gap-3 font-mono text-xs tabular-nums">
+                        <span className="inline-flex items-center gap-1">
+                          <Calendar className="w-3.5 h-3.5 text-[var(--soft)]" />
                           {selectedCert.event_date || '-'}
                         </span>
-                        <span className="flex items-center gap-1">
-                          <Layers className="w-3.5 h-3.5 text-ink-soft/70" />
+                        <span className="inline-flex items-center gap-1">
+                          <Layers className="w-3.5 h-3.5 text-[var(--soft)]" />
                           {selectedCert.duration_hours ? `${selectedCert.duration_hours} Jam` : '-'}
                         </span>
                       </span>
@@ -462,31 +574,37 @@ export default function LecturerDashboard() {
 
                 {/* AI Extraction */}
                 {aiAnalysis && (
-                  <div className="bg-bg-soft border border-green-200 rounded-[14px] p-5 space-y-4">
-                    <div className="flex items-center justify-between border-b border-green-600/20 pb-2">
-                      <h4 className="font-semibold text-green-800 text-[13px] uppercase tracking-wider flex items-center gap-1">
-                        <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-                        Hasil Pembacaan & Rekomendasi Sistem
-                      </h4>
-                      <span className="text-[12px] text-ink-soft font-medium">
-                        Tingkat Keyakinan: {aiAnalysis.confidence != null ? `${(aiAnalysis.confidence * 100).toFixed(0)}%` : '-'}
+                  <div className="bg-[var(--surface-alt)] border border-[var(--line)] rounded-[16px] p-4 space-y-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="bento-eyebrow">
+                        <Award className="w-3 h-3" />
+                        REKOMENDASI AI
+                      </span>
+                      <span className="text-xs font-mono text-[var(--soft)] tabular-nums">
+                        Keyakinan {aiAnalysis.confidence != null ? `${(aiAnalysis.confidence * 100).toFixed(0)}%` : '-'}
                       </span>
                     </div>
 
-                    <div className="grid grid-cols-2 gap-4">
-                      <div className="bg-white border border-line p-2.5 rounded-[10px] text-center">
-                        <p className="text-[12px] text-ink-soft uppercase tracking-wider font-semibold">Rekomendasi Bobot Sistem</p>
-                        <p className="text-2xl font-semibold text-ink mt-0.5">{aiAnalysis.recommended_weight}</p>
+                    <div className="grid grid-cols-2 gap-3">
+                      <div className="bg-[var(--surface)] border border-[var(--line)] p-3 rounded-[12px] text-center">
+                        <p className="text-[10.5px] font-mono text-[var(--soft)] uppercase">Rekomendasi Bobot</p>
+                        <p className="font-display text-2xl font-extrabold text-[var(--ink)] mt-0.5 tabular-nums">
+                          {aiAnalysis.recommended_weight}
+                        </p>
                       </div>
-                      <div className="bg-white border border-line p-2.5 rounded-[10px] text-center">
-                        <p className="text-[12px] text-ink-soft uppercase tracking-wider font-semibold">Sumber</p>
-                        <p className="text-[13px] font-semibold text-ink mt-2">{aiAnalysis.model_name}</p>
+                      <div className="bg-[var(--surface)] border border-[var(--line)] p-3 rounded-[12px] text-center flex flex-col justify-center">
+                        <p className="text-[10.5px] font-mono text-[var(--soft)] uppercase">Model</p>
+                        <p className="text-xs font-mono font-bold text-[var(--ink)] mt-1 truncate">
+                          {aiAnalysis.model_name}
+                        </p>
                       </div>
                     </div>
 
-                    <div className="text-[15px] space-y-1.5">
-                      <span className="text-ink-soft font-semibold uppercase text-[12px] block">Dasar Rekomendasi:</span>
-                      <p className="p-3 bg-white border border-line rounded-[14px] text-ink-soft leading-relaxed text-[13px] font-medium">
+                    <div className="space-y-1">
+                      <span className="text-[11px] font-mono text-[var(--soft)] uppercase font-semibold block">
+                        Dasar Rekomendasi
+                      </span>
+                      <p className="p-3 bg-[var(--surface)] border border-[var(--line)] rounded-[12px] text-[var(--soft)] leading-relaxed text-xs">
                         {aiAnalysis.reasoning}
                       </p>
                     </div>
@@ -495,10 +613,8 @@ export default function LecturerDashboard() {
 
                 {/* Review Form */}
                 {selectedCert.status === 'waiting_review' ? (
-                  <div className="bg-white border border-line rounded-[14px] p-5 space-y-4">
-                    <h4 className="font-semibold text-ink text-[13px] uppercase tracking-wider border-b border-line pb-2">
-                      Form Evaluasi Dosen
-                    </h4>
+                  <div className="bg-[var(--surface)] border border-[var(--edge)] rounded-[16px] p-4 space-y-4">
+                    <span className="bento-eyebrow">FORM EVALUASI DOSEN</span>
 
                     {reviewError && (
                       <Alert variant="error" onClose={() => setReviewError(null)}>
@@ -507,17 +623,21 @@ export default function LecturerDashboard() {
                     )}
 
                     <div className="space-y-4">
-                      {/* AI recommendation hint */}
                       {aiAnalysis && (
-                        <p className="text-[13px] text-ink-soft flex items-center gap-1">
-                          <Star className="w-3.5 h-3.5 text-gold" />
-                          Sistem merekomendasikan: <strong className="text-ink">{aiAnalysis.recommended_weight}</strong>
+                        <p className="text-xs font-mono text-[var(--soft)]">
+                          Rekomendasi sistem:{' '}
+                          <strong className="text-[var(--ink)] font-bold tabular-nums">
+                            {aiAnalysis.recommended_weight}
+                          </strong>
                         </p>
                       )}
 
-                      <div className="space-y-2">
-                        <label htmlFor="final-weight" className="text-[13px] font-semibold text-ink-soft uppercase tracking-wider block">
-                          Tentukan Bobot Akhir (0-10)
+                      <div className="space-y-1.5">
+                        <label
+                          htmlFor="final-weight"
+                          className="text-xs font-mono font-semibold text-[var(--soft)] uppercase tracking-wider block"
+                        >
+                          Bobot Akhir (0–10)
                         </label>
                         <input
                           id="final-weight"
@@ -526,38 +646,38 @@ export default function LecturerDashboard() {
                           max="10"
                           value={finalWeight}
                           onChange={(e) => setFinalWeight(Number(e.target.value))}
-                          className={`w-full max-w-[150px] px-3.5 py-2.5 bg-white border rounded-[14px] text-ink text-[15px] font-semibold focus:outline-none focus:ring-2 ${
-                            Number(finalWeight) < 0 || Number(finalWeight) > 10
-                              ? 'border-red-300 focus:border-red-500 focus:ring-red-500/20'
-                              : 'border-line focus:border-green-700 focus:ring-green-700/20'
+                          className={`input !max-w-[140px] font-mono font-bold tabular-nums ${
+                            Number(finalWeight) < 0 || Number(finalWeight) > 10 ? 'input-error' : ''
                           }`}
                         />
                         {(Number(finalWeight) < 0 || Number(finalWeight) > 10) && (
-                          <p className="text-[13px] text-red-600">Bobot harus antara 0-10.</p>
+                          <p className="text-xs text-[var(--red)]">Bobot harus antara 0–10.</p>
                         )}
                       </div>
 
-                      <div className="space-y-2">
-                        <label htmlFor="review-note" className="text-[13px] font-semibold text-ink-soft uppercase tracking-wider block">
-                          Catatan Tinjauan / Umpan Balik Mahasiswa
+                      <div className="space-y-1.5">
+                        <label
+                          htmlFor="review-note"
+                          className="text-xs font-mono font-semibold text-[var(--soft)] uppercase tracking-wider block"
+                        >
+                          Catatan Tinjauan / Umpan Balik
                         </label>
                         <textarea
                           id="review-note"
-                          placeholder="Tulis umpan balik verifikasi..."
+                          placeholder="Tulis umpan balik verifikasi untuk mahasiswa..."
                           value={reviewNote}
                           onChange={(e) => setReviewNote(e.target.value)}
                           rows={3}
-                          className="w-full p-3 bg-white border border-line rounded-[14px] text-ink placeholder-ink-soft/60 focus:outline-none focus:border-green-800 focus:ring-2 focus:ring-green-800/20 text-[15px] leading-relaxed font-medium resize-none"
+                          className="input resize-none text-sm"
                         />
                       </div>
 
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                         <Button
                           variant="danger"
                           loading={submittingReview}
                           icon={<ThumbsDown className="w-4 h-4" />}
                           onClick={() => submitReview('rejected')}
-                          className="bg-white border border-line text-red-600 hover:bg-red-50 hover:border-red-200 hover:text-red-700 shadow-none"
                         >
                           Tolak Sertifikat
                         </Button>
@@ -573,24 +693,30 @@ export default function LecturerDashboard() {
                     </div>
                   </div>
                 ) : (
-                  <div className="bg-white border border-line rounded-[14px] p-5 space-y-4">
-                    <h4 className="font-semibold text-ink text-[13px] uppercase tracking-wider border-b border-line pb-2">
-                      Keputusan Tinjauan Anda
-                    </h4>
-                    <div className="text-[15px] space-y-3.5">
-                      <div className="grid grid-cols-3">
-                        <span className="text-ink-soft/70 font-semibold uppercase text-[12px]">Keputusan</span>
-                        <span className={`font-semibold ${selectedCert.status === 'approved' ? 'text-green-700' : 'text-red-600'}`}>
+                  <div className="bg-[var(--surface)] border border-[var(--line)] rounded-[16px] p-4 space-y-3">
+                    <span className="bento-eyebrow">KEPUTUSAN ANDA</span>
+                    <div className="text-sm space-y-2.5">
+                      <div className="grid grid-cols-3 gap-2">
+                        <span className="text-[var(--soft)] font-mono uppercase text-[11px]">Keputusan</span>
+                        <span
+                          className={`font-bold col-span-2 ${
+                            selectedCert.status === 'approved' ? 'text-[var(--green)]' : 'text-[var(--red)]'
+                          }`}
+                        >
                           {selectedCert.status === 'approved' ? 'Disetujui' : 'Ditolak'}
                         </span>
                       </div>
-                      <div className="grid grid-cols-3">
-                        <span className="text-ink-soft/70 font-semibold uppercase text-[12px]">Bobot Akhir</span>
-                        <span className="text-ink font-semibold text-[15px]">{selectedCert.final_weight}</span>
+                      <div className="grid grid-cols-3 gap-2">
+                        <span className="text-[var(--soft)] font-mono uppercase text-[11px]">Bobot Akhir</span>
+                        <span className="text-[var(--ink)] font-display font-extrabold text-lg tabular-nums col-span-2">
+                          {selectedCert.final_weight}
+                        </span>
                       </div>
                       <div className="space-y-1">
-                        <span className="text-ink-soft/70 font-semibold uppercase text-[12px] block">Catatan Verifikator:</span>
-                        <p className="p-3 bg-bg-soft border border-line rounded-[14px] text-ink-soft leading-relaxed text-[13px] italic font-medium">
+                        <span className="text-[var(--soft)] font-mono uppercase text-[11px] block">
+                          Catatan Verifikator
+                        </span>
+                        <p className="p-3 bg-[var(--surface-alt)] border border-[var(--line)] rounded-[12px] text-[var(--soft)] leading-relaxed text-xs italic">
                           {selectedCert.status === 'approved'
                             ? selectedCert.final_weight !== (aiAnalysis?.recommended_weight ?? -1)
                               ? 'Disetujui dengan penyesuaian bobot.'

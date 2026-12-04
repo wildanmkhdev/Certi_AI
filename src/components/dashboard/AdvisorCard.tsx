@@ -1,9 +1,9 @@
 'use client';
 
 import { useEffect, useState, useRef } from "react";
-import { Shield, User, Edit2, CheckCircle2, AlertCircle, Save, X } from 'lucide-react';
+import { User, Edit2, CheckCircle2, AlertCircle, Save, X } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
-import { Button } from '@/components/ui';
+import { Button, BentoPulseBadge } from '@/components/ui';
 import { LecturerSearch } from '@/components/auth/LecturerSearch';
 
 interface LecturerProfile {
@@ -159,53 +159,64 @@ export function AdvisorCard({ onSelectionChange }: AdvisorCardProps) {
 
   if (loading) {
     return (
-      <div className="bg-white border border-green-200 rounded-[20px] p-6 shadow-soft-sm animate-pulse space-y-4">
-        <div className="h-6 w-1/3 bg-green-200 rounded-[8px]" />
+      <div className="bento-lilac p-6 animate-pulse space-y-4">
+        <div className="h-5 w-36 bg-black/10 rounded-full" />
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="h-20 bg-green-100 rounded-[20px]" />
-          <div className="h-20 bg-green-100 rounded-[20px]" />
+          <div className="h-20 bg-black/10 rounded-[16px]" />
+          <div className="h-20 bg-black/10 rounded-[16px]" />
         </div>
       </div>
     );
   }
 
   return (
-    <div className="bg-white border border-green-200 rounded-[20px] p-6 shadow-soft-sm space-y-6">
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 border-b border-line pb-4">
-        <div>
-          <h3 className="text-lg font-semibold text-ink flex items-center gap-2">
-            <Shield className="w-5 h-5 text-green-800" />
+    <div className="bento-lilac p-5 sm:p-6 space-y-5">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+        <div className="space-y-1.5">
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="bento-eyebrow">DOSEN PEMBIMBING</span>
+            {!advisors[1] && (
+              <span className="inline-flex items-center gap-1 text-[11px] font-mono font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[var(--amber-bg)] text-[var(--amber)] border border-[var(--amber)]/30">
+                <AlertCircle className="w-3 h-3" />
+                Lengkapi Pembimbing 1
+              </span>
+            )}
+          </div>
+          <h3 className="font-display text-lg font-bold text-[var(--ink)] leading-snug">
             Dosen Pembimbing Akademik
           </h3>
-          <p className="text-[14px] text-ink-soft mt-0.5">
-            Daftar dosen pembimbing Anda. Centang dosen tujuan untuk pengajuan review sertifikat berikutnya.
+          <p className="text-xs sm:text-sm text-[var(--soft)]">
+            Centang dosen tujuan yang akan menerima pengajuan tinjauan sertifikat berikutnya.
           </p>
         </div>
-        {!advisors[1] && (
-          <span className="text-[13px] font-semibold text-ink bg-gold/10 border border-gold/30 px-3 py-1 rounded-full flex items-center gap-1">
-            <AlertCircle className="w-3.5 h-3.5" />
-            Lengkapi Pembimbing
-          </span>
-        )}
+
+        <BentoPulseBadge size={40} active={!!advisors[1]} />
       </div>
 
       {error && (
-        <div className="bg-red-50 text-red-600 p-3.5 rounded-[14px] text-[14px] flex items-start gap-2 border border-red-200 animate-shake">
-          <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" />
+        <div className="bg-[var(--pink)] text-[var(--red)] p-3.5 rounded-[14px] text-sm flex items-start gap-2 border border-[var(--red)]/30 animate-shake">
+          <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
           <span className="flex-1 font-semibold">{error}</span>
-          <button onClick={() => setError(null)} className="text-red-400 hover:text-red-600 cursor-pointer">
+          <button
+            type="button"
+            onClick={() => setError(null)}
+            className="opacity-70 hover:opacity-100 cursor-pointer"
+            aria-label="Tutup pesan galat"
+          >
             <X className="w-4 h-4" />
           </button>
         </div>
       )}
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* Advisor Slot 1 */}
-        <div className={`p-5 rounded-[20px] border transition-all ${
-          editingSlot === 1
-            ? 'border-green-800 bg-green-100/30'
-            : 'border-line bg-bg-soft'
-        }`}>
+        <div
+          className={`p-4 rounded-[16px] border transition-colors ${
+            editingSlot === 1
+              ? 'border-[var(--edge)] bg-[var(--surface)]'
+              : 'border-[var(--edge)]/35 bg-[var(--surface)]/90'
+          }`}
+        >
           {editingSlot === 1 ? (
             <div className="space-y-4">
               <LecturerSearch
@@ -224,49 +235,53 @@ export function AdvisorCard({ onSelectionChange }: AdvisorCardProps) {
               </div>
             </div>
           ) : (
-            <div className="flex items-start justify-between gap-4">
-              <div className="flex items-center gap-3">
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0">
                 <input
                   type="checkbox"
                   checked={targets[1]}
                   disabled={!advisors[1]}
                   onChange={() => handleTargetChange(1)}
-                  className="w-5 h-5 rounded-[10px] border-green-200 text-green-800 focus:ring-green-800/20 cursor-pointer"
+                  aria-label="Pilih Pembimbing 1"
+                  className="w-4 h-4 rounded border-[var(--edge)] accent-[var(--bento-dark)] cursor-pointer shrink-0"
                 />
-                <div className="flex gap-3 items-center">
-                  <div className="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center text-green-800 shrink-0">
-                    <User className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <span className="text-[12px] uppercase tracking-wider font-semibold text-green-800 block">
-                      Pembimbing 1
-                    </span>
-                    <h4 className="text-[15px] font-semibold text-ink">
-                      {advisors[1] ? advisors[1].full_name : 'Belum Ditentukan'}
-                    </h4>
-                    {advisors[1] && (
-                      <p className="text-[13px] text-ink-soft">NIDN: {advisors[1].lecturer_number}</p>
-                    )}
-                  </div>
+                <div className="w-9 h-9 rounded-full bg-[var(--bento-dark)] text-[var(--bento-dark-ink)] flex items-center justify-center shrink-0">
+                  <User className="w-4 h-4" />
+                </div>
+                <div className="min-w-0">
+                  <span className="text-[10px] font-mono uppercase tracking-wider font-bold text-[var(--soft)] block">
+                    Pembimbing 1 · Wajib
+                  </span>
+                  <h4 className="text-sm font-bold text-[var(--ink)] truncate">
+                    {advisors[1] ? advisors[1].full_name : 'Belum Ditentukan'}
+                  </h4>
+                  {advisors[1] && (
+                    <p className="text-xs font-mono text-[var(--soft)] tabular-nums">
+                      NIDN {advisors[1].lecturer_number}
+                    </p>
+                  )}
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => handleStartEdit(1)}
-                className="w-9 h-9 flex items-center justify-center hover:bg-green-100 rounded-full text-ink-soft hover:text-green-800 transition-colors cursor-pointer"
+                aria-label="Ubah Pembimbing 1"
+                className="w-8 h-8 flex items-center justify-center rounded-full border border-[var(--line)] hover:border-[var(--edge)] hover:bg-[var(--hover)] text-[var(--soft)] hover:text-[var(--ink)] transition-colors cursor-pointer shrink-0"
               >
-                <Edit2 className="w-4 h-4" />
+                <Edit2 className="w-3.5 h-3.5" />
               </button>
             </div>
           )}
         </div>
 
         {/* Advisor Slot 2 */}
-        <div className={`p-5 rounded-[20px] border transition-all ${
-          editingSlot === 2
-            ? 'border-green-800 bg-green-100/30'
-            : 'border-line bg-bg-soft'
-        }`}>
+        <div
+          className={`p-4 rounded-[16px] border transition-colors ${
+            editingSlot === 2
+              ? 'border-[var(--edge)] bg-[var(--surface)]'
+              : 'border-[var(--edge)]/35 bg-[var(--surface)]/90'
+          }`}
+        >
           {editingSlot === 2 ? (
             <div className="space-y-4">
               <LecturerSearch
@@ -284,38 +299,40 @@ export function AdvisorCard({ onSelectionChange }: AdvisorCardProps) {
               </div>
             </div>
           ) : (
-            <div className="flex items-start justify-between gap-4">
-              <div className="flex items-center gap-3">
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0">
                 <input
                   type="checkbox"
                   checked={targets[2]}
                   disabled={!advisors[2]}
                   onChange={() => handleTargetChange(2)}
-                  className="w-5 h-5 rounded-[10px] border-green-200 text-green-800 focus:ring-green-800/20 cursor-pointer"
+                  aria-label="Pilih Pembimbing 2"
+                  className="w-4 h-4 rounded border-[var(--edge)] accent-[var(--bento-dark)] cursor-pointer shrink-0"
                 />
-                <div className="flex gap-3 items-center">
-                  <div className="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center text-green-800 shrink-0">
-                    <User className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <span className="text-[12px] uppercase tracking-wider font-semibold text-green-800 block">
-                      Pembimbing 2
-                    </span>
-                    <h4 className="text-[15px] font-semibold text-ink">
-                      {advisors[2] ? advisors[2].full_name : 'Belum Ditentukan'}
-                    </h4>
-                    {advisors[2] && (
-                      <p className="text-[13px] text-ink-soft">NIDN: {advisors[2].lecturer_number}</p>
-                    )}
-                  </div>
+                <div className="w-9 h-9 rounded-full bg-[var(--surface-alt)] border border-[var(--line)] text-[var(--ink)] flex items-center justify-center shrink-0">
+                  <User className="w-4 h-4" />
+                </div>
+                <div className="min-w-0">
+                  <span className="text-[10px] font-mono uppercase tracking-wider font-bold text-[var(--soft)] block">
+                    Pembimbing 2 · Opsional
+                  </span>
+                  <h4 className="text-sm font-bold text-[var(--ink)] truncate">
+                    {advisors[2] ? advisors[2].full_name : 'Belum Ditentukan'}
+                  </h4>
+                  {advisors[2] && (
+                    <p className="text-xs font-mono text-[var(--soft)] tabular-nums">
+                      NIDN {advisors[2].lecturer_number}
+                    </p>
+                  )}
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => handleStartEdit(2)}
-                className="w-9 h-9 flex items-center justify-center hover:bg-green-100 rounded-full text-ink-soft hover:text-green-800 transition-colors cursor-pointer"
+                aria-label="Ubah Pembimbing 2"
+                className="w-8 h-8 flex items-center justify-center rounded-full border border-[var(--line)] hover:border-[var(--edge)] hover:bg-[var(--hover)] text-[var(--soft)] hover:text-[var(--ink)] transition-colors cursor-pointer shrink-0"
               >
-                <Edit2 className="w-4 h-4" />
+                <Edit2 className="w-3.5 h-3.5" />
               </button>
             </div>
           )}
@@ -323,11 +340,11 @@ export function AdvisorCard({ onSelectionChange }: AdvisorCardProps) {
       </div>
 
       {advisors[1] && (
-        <div className="bg-green-100/50 p-4 rounded-[20px] flex items-start gap-2.5 border border-green-800/10">
-          <CheckCircle2 className="w-5 h-5 text-green-800 shrink-0 mt-0.5" />
-          <div className="text-[13px] text-green-800 leading-relaxed font-semibold">
-            Sertifikat yang diunggah berikutnya akan dikirim ke:{' '}
-            <strong className="underline">
+        <div className="bg-[var(--surface)]/80 px-4 py-3 rounded-[14px] flex items-center gap-2.5 border border-[var(--edge)]/25">
+          <CheckCircle2 className="w-4 h-4 text-[var(--green)] shrink-0" />
+          <p className="text-xs sm:text-sm text-[var(--ink)] leading-snug">
+            Tujuan unggahan berikutnya:{' '}
+            <strong className="font-bold">
               {[
                 targets[1] && advisors[1]?.full_name,
                 targets[2] && advisors[2]?.full_name,
@@ -335,7 +352,7 @@ export function AdvisorCard({ onSelectionChange }: AdvisorCardProps) {
                 .filter(Boolean)
                 .join(' & ')}
             </strong>
-          </div>
+          </p>
         </div>
       )}
     </div>

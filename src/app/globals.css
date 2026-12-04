@@ -1,59 +1,59 @@
 @import "tailwindcss";
 
-/* ============================================
-   DESIGN SYSTEM - CertiAI UINSU
-   Sumber: design.md (identitas resmi UIN Sumatera Utara)
-   Dominan putih + hijau, emas hanya aksen tipis
-   ============================================ */
+/* ============================================================================
+   CertiAI Modular Editorial Bento Design System
+   - Light Mode: Swiss Editorial Bento (Warm Stone Canvas + Pure White Hairline
+     Tiles + Jet Black Hero + Solar Yellow + Soft Sage + Soft Lilac + Cyan)
+   - Dark Mode: Obsidian Data Bento (Deep Obsidian Canvas + Graphite Cards +
+     Electric Cyan #00D4FF + High-Contrast Surfaces)
+   ============================================================================ */
 
 @theme {
-  /* Brand Colors - Official UINSU palette (pixel-sampled from logo) */
+  /* Semantic tokens mapped to CSS variables for full Light/Dark support */
   --color-white: #ffffff;
-  --color-bg-soft: #f5f8f4;
-  --color-bg-soft-2: #e2eedd;
-  --color-green-100: #f1f6ef;
-  --color-green-200: #e2eedd;
-  --color-green-600: #3f8523;
-  --color-green-700: #31681c;
-  --color-green-800: #224813;
-  --color-green-950: #17300d;
-  --color-gold: #d19200;
-  --color-ink: #16210f;
-  --color-ink-soft: #48543f;
-  --color-line: #dce8d6;
+  --color-bg-soft: var(--surface-alt);
+  --color-bg-soft-2: var(--bento-sage);
+  --color-green-100: var(--mint);
+  --color-green-200: var(--line);
+  --color-green-600: var(--green);
+  --color-green-700: var(--green);
+  --color-green-800: var(--ink);
+  --color-green-950: var(--ink);
+  --color-gold: #d97706;
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--soft);
+  --color-line: var(--line);
 
   /* Typography */
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
-
-  /* Base sizes */
-  --text-body: 17px;
+  --font-sans: var(--font-sans-google), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-sans-google), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-mono-google), ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* Animations */
-  --animate-fade-in: fade-in 0.5s ease-out both;
-  --animate-fade-in-scale: fade-in-scale 0.3s ease-out both;
-  --animate-slide-in-right: slide-in-right 0.4s ease-out both;
-  --animate-slide-in-left: slide-in-left 0.4s ease-out both;
+  --animate-fade-in: fade-in 0.4s ease-out both;
+  --animate-fade-in-scale: fade-in-scale 0.25s ease-out both;
+  --animate-slide-in-right: slide-in-right 0.35s ease-out both;
+  --animate-slide-in-left: slide-in-left 0.35s ease-out both;
   --animate-shimmer: shimmer 2s linear infinite;
-  --animate-shake: shake 0.4s ease-in-out both;
+  --animate-shake: shake 0.35s ease-in-out both;
 
   @keyframes fade-in {
-    from { opacity: 0; transform: translateY(10px); }
+    from { opacity: 0; transform: translateY(8px); }
     to { opacity: 1; transform: translateY(0); }
   }
 
   @keyframes fade-in-scale {
-    from { opacity: 0; transform: scale(0.95); }
+    from { opacity: 0; transform: scale(0.96); }
     to { opacity: 1; transform: scale(1); }
   }
 
   @keyframes slide-in-right {
-    from { opacity: 0; transform: translateX(20px); }
+    from { opacity: 0; transform: translateX(16px); }
     to { opacity: 1; transform: translateX(0); }
   }
 
   @keyframes slide-in-left {
-    from { opacity: 0; transform: translateX(-20px); }
+    from { opacity: 0; transform: translateX(-16px); }
     to { opacity: 1; transform: translateX(0); }
   }
 
@@ -64,286 +64,376 @@
 
   @keyframes shake {
     0%, 100% { transform: translateX(0); }
-    25% { transform: translateX(-5px); }
-    75% { transform: translateX(5px); }
+    25% { transform: translateX(-4px); }
+    75% { transform: translateX(4px); }
   }
 }
 
-/* ============================================
-   BASE STYLES
-   ============================================ */
+:root {
+  --bg: #E6E6DF;
+  --shell: #F7F7F4;
+  --surface: #FFFFFF;
+  --surface-alt: #F1F1EC;
+  --ink: #111215;
+  --soft: #52555E;
+  --muted: #80848E;
+  --line: #E0E0D9;
+  --edge: #18191D;
+
+  /* Bento Signature Surfaces */
+  --bento-dark: #0E0F12;
+  --bento-dark-ink: #F6F7F9;
+  --bento-dark-soft: #9CA2AF;
+  --bento-yellow: #FFE169;
+  --bento-sage: #DCE0C8;
+  --bento-lilac: #E0DCF4;
+  --bento-cyan: #00D4FF;
+  --bento-accent-ink: #0E0F12;
+  --bento-accent-soft: #363940;
+
+  /* Semantic Status */
+  --green: #15803D;
+  --mint: #D6F3E1;
+  --red: #DC2626;
+  --pink: #FDE2E1;
+  --amber: #B45309;
+  --amber-bg: #FEF3C7;
+  --hover: #F3F3EE;
+  --topbar: rgba(247, 247, 244, 0.92);
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --bg: #0A090B;
+  --shell: #101115;
+  --surface: #1A1D24;
+  --surface-alt: #22262F;
+  --ink: #F2F4F8;
+  --soft: #9EA5B3;
+  --muted: #6F7685;
+  --line: #2A2E38;
+  --edge: #2F3441;
+
+  /* Obsidian Bento Signature Surfaces */
+  --bento-dark: #13161C;
+  --bento-dark-ink: #F5F7FA;
+  --bento-dark-soft: #9BA2B0;
+  --bento-yellow: #00D4FF;
+  --bento-sage: #1E2722;
+  --bento-lilac: #242136;
+  --bento-cyan: #00D4FF;
+  --bento-accent-ink: #0A0C0F;
+  --bento-accent-soft: #1B2930;
+
+  /* Semantic Status */
+  --green: #34D399;
+  --mint: #123022;
+  --red: #F87171;
+  --pink: #3B1D20;
+  --amber: #FBBF24;
+  --amber-bg: #362812;
+  --hover: #232732;
+  --topbar: rgba(10, 9, 11, 0.90);
+  color-scheme: dark;
+}
 
 @layer base {
   * {
-    @apply border-line;
+    border-color: var(--line);
   }
 
   html {
     scroll-behavior: smooth;
+    background-color: var(--bg);
+    color: var(--ink);
+    overflow-x: clip;
   }
 
   body {
-    @apply bg-white text-ink antialiased;
+    background-color: var(--bg);
+    color: var(--ink);
     font-family: var(--font-sans);
-    font-size: 17px;
-    line-height: 1.65;
+    font-size: 15.5px;
+    line-height: 1.55;
+    letter-spacing: -0.01em;
+    overflow-x: clip;
   }
 
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-display);
-    @apply font-semibold tracking-tight text-green-950;
-    letter-spacing: -0.01em;
+    font-weight: 700;
+    letter-spacing: -0.025em;
   }
 
-  /* Accessible focus states */
   :focus-visible {
-    outline: 3px solid var(--color-green-700);
+    outline: 2px solid var(--edge);
     outline-offset: 2px;
-    border-radius: 4px;
   }
 
-  /* Respect reduced motion */
-  @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after {
-      animation-duration: 0.01ms !important;
-      animation-iteration-count: 1 !important;
-      transition-duration: 0.01ms !important;
-      scroll-behavior: auto !important;
-    }
+  :root[data-theme="dark"] :focus-visible {
+    outline-color: var(--bento-cyan);
   }
 
   ::selection {
-    @apply bg-green-100 text-green-800;
+    background-color: var(--bento-cyan);
+    color: #0A0C0F;
   }
 }
 
-/* ============================================
-   CUSTOM UTILITIES
-   ============================================ */
+/* ============================================================================
+   Core Modular Editorial Bento Primitives
+   ============================================================================ */
 
-@utility glass {
-  @apply bg-white;
+.bento-card {
+  background-color: var(--surface);
+  color: var(--ink);
+  border: 1.25px solid var(--edge);
+  border-radius: 22px;
+  min-width: 0;
+  transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.16s ease;
 }
+
+.bento-dark {
+  background-color: var(--bento-dark);
+  color: var(--bento-dark-ink);
+  border: 1.25px solid var(--edge);
+  border-radius: 22px;
+  min-width: 0;
+  --ink: var(--bento-dark-ink);
+  --soft: var(--bento-dark-soft);
+}
+
+.bento-yellow {
+  background-color: var(--bento-yellow);
+  color: var(--bento-accent-ink);
+  border: 1.25px solid transparent;
+  border-radius: 22px;
+  min-width: 0;
+  --ink: var(--bento-accent-ink);
+  --soft: var(--bento-accent-soft);
+  --edge: var(--bento-accent-ink);
+}
+
+.bento-cyan {
+  background-color: var(--bento-cyan);
+  color: #0A0C0F;
+  border: 1.25px solid transparent;
+  border-radius: 22px;
+  min-width: 0;
+  --ink: #0A0C0F;
+  --soft: #1B2B33;
+  --edge: #0A0C0F;
+}
+
+.bento-sage {
+  background-color: var(--bento-sage);
+  color: var(--ink);
+  border: 1.25px solid transparent;
+  border-radius: 22px;
+  min-width: 0;
+}
+
+:root[data-theme="dark"] .bento-sage {
+  border-color: var(--edge);
+}
+
+.bento-lilac {
+  background-color: var(--bento-lilac);
+  color: var(--ink);
+  border: 1.25px solid var(--edge);
+  border-radius: 22px;
+  min-width: 0;
+}
+
+.bento-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1.25;
+  opacity: 0.85;
+  white-space: nowrap;
+}
+
+.bento-arrow-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  background-color: var(--ink);
+  color: var(--surface);
+  flex-shrink: 0;
+  transition: transform 0.15s ease, opacity 0.15s ease;
+  cursor: pointer;
+}
+
+.bento-arrow-btn:hover {
+  transform: scale(1.06);
+}
+
+.bento-dark .bento-arrow-btn {
+  background-color: transparent;
+  color: var(--bento-dark-ink);
+  border: 1px solid rgba(255, 255, 255, 0.36);
+}
+
+.bento-yellow .bento-arrow-btn,
+.bento-cyan .bento-arrow-btn {
+  background-color: #0E0F12;
+  color: #FFFFFF;
+}
+
+.bento-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background-color: var(--topbar);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--line);
+}
+
+.bento-nav-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  border: 1.25px solid var(--edge);
+  background-color: var(--surface);
+}
+
+.bento-nav-item {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--soft);
+  transition: background-color 0.15s ease, color 0.15s ease;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.bento-nav-item:hover:not(.on) {
+  background-color: var(--hover);
+  color: var(--ink);
+}
+
+.bento-nav-item.on {
+  background-color: var(--bento-dark);
+  color: var(--bento-dark-ink);
+}
+
+:root[data-theme="dark"] .bento-nav-item.on {
+  background-color: var(--bento-cyan);
+  color: #0A0C0F;
+}
+
+.bento-theme-btn {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  background-color: var(--surface);
+  color: var(--ink);
+  border: 1.25px solid var(--edge);
+  border-radius: 999px;
+  transition: background-color 0.14s ease, transform 0.12s ease;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.bento-theme-btn:hover {
+  background-color: var(--hover);
+  transform: scale(1.04);
+}
+
+/* ============================================================================
+   Tailwind v4 Utilities (Backward-Compatible + Bento Restyled)
+   ============================================================================ */
 
 @utility container-page {
-  @apply w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8;
+  @apply w-full max-w-6xl mx-auto px-4 sm:px-6;
 }
 
-@utility shadow-soft { /* taste-skill-ignore */
-  box-shadow: 0 20px 45px -15px rgba(11, 61, 46, 0.25); /* taste-skill-ignore overlay only */
-}
-
-@utility shadow-soft-sm { /* taste-skill-ignore */
-  box-shadow: 0 10px 30px -10px rgba(11, 61, 46, 0.2); /* taste-skill-ignore overlay only */
-}
-
-/* Buttons - min 44px height, rounded-full */
 @utility btn {
-  @apply inline-flex items-center justify-center gap-2 font-semibold text-base rounded-full transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed;
-  min-height: 44px;
+  @apply inline-flex items-center justify-center gap-2 font-semibold text-sm rounded-full transition-all duration-150 disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer;
+  min-height: 42px;
 }
 
 @utility btn-primary {
-  @apply btn bg-green-700 text-white hover:bg-green-800 active:scale-[0.98];
-}
-
-@utility btn-ghost {
-  @apply btn bg-transparent text-green-700 border border-green-700 hover:bg-green-100 active:scale-[0.98];
-}
-
-@utility btn-white {
-  @apply btn bg-white text-green-800 hover:bg-green-100 active:scale-[0.98];
-}
-
-@utility btn-outline-white {
-  @apply btn bg-transparent text-white border-2 border-white/70 hover:bg-white/10 active:scale-[0.98];
-}
-
-@utility eyebrow {
-  @apply inline-flex items-center gap-2 px-4 py-1.5 bg-green-100 border border-green-200 rounded-full text-[13px] font-semibold text-green-800 uppercase tracking-wider;
-}
-
-@utility chip {
-  @apply inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-green-200 text-[15px] font-medium text-ink-soft;
-}
-
-@utility card-rounded {
-  @apply bg-white border border-green-200 rounded-[20px] shadow-soft-sm;
-}
-
-@utility card-dark {
-  @apply bg-green-950 text-white rounded-[28px];
-}
-
-/* Dashboard/legacy utilities (used by auth & dashboard pages) */
-@utility glass-green {
-  @apply bg-green-100/80 backdrop-blur-md border border-green-600/30;
-}
-
-@utility hover-lift {
-  @apply transition-all duration-300 hover:-translate-y-1 hover:shadow-soft;
-}
-
-@utility interactive-scale {
-  @apply transition-transform duration-200 active:scale-95;
-}
-
-@utility skeleton {
-  @apply animate-pulse bg-green-100 rounded;
-}
-
-@utility badge {
-  @apply inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold;
-}
-
-@utility badge-success {
-  @apply bg-green-100 text-green-800 border border-green-200;
-}
-
-@utility badge-warning {
-  @apply bg-gold/10 text-ink border border-gold/30;
-}
-
-@utility badge-error {
-  @apply bg-red-50 text-red-700 border border-red-200;
-}
-
-@utility badge-info {
-  @apply bg-green-100 text-green-800 border border-green-200;
-}
-
-@utility badge-uinsu {
-  @apply bg-green-100 text-green-800 border border-green-200;
-}
-
-@utility card {
-  @apply bg-white border border-green-200 rounded-[20px] shadow-soft-sm;
-}
-
-@utility card-hover {
-  @apply card transition-all duration-300 hover:shadow-soft hover:-translate-y-1;
-}
-
-@utility card-interactive {
-  @apply card-hover cursor-pointer active:scale-[0.98];
+  @apply btn bg-[var(--bento-dark)] text-[var(--bento-dark-ink)] border border-[var(--bento-dark)] hover:opacity-90 active:scale-[0.98];
 }
 
 @utility btn-secondary {
-  @apply btn bg-white text-ink border border-line hover:bg-green-100 active:scale-[0.98];
+  @apply btn bg-[var(--surface)] text-[var(--ink)] border border-[var(--edge)] hover:bg-[var(--hover)] active:scale-[0.98];
+}
+
+@utility btn-ghost {
+  @apply btn bg-transparent text-[var(--ink)] hover:bg-[var(--hover)] active:scale-[0.98];
 }
 
 @utility btn-success {
-  @apply btn bg-green-600 text-white hover:bg-green-700;
+  @apply btn bg-[var(--green)] text-white hover:opacity-90 active:scale-[0.98];
 }
 
 @utility btn-danger {
-  @apply btn bg-red-500 text-white hover:bg-red-600;
+  @apply btn bg-[var(--pink)] text-[var(--red)] border border-[var(--red)] hover:opacity-90 active:scale-[0.98];
 }
 
 @utility input {
-  @apply w-full px-4 py-2.5 bg-white border border-green-200 rounded-[10px] text-ink placeholder-ink-soft/60 transition-all duration-200 focus:outline-none focus:border-green-700 focus:ring-2 focus:ring-green-700/20;
+  @apply w-full px-4 py-2.5 bg-[var(--surface-alt)] border border-[var(--line)] rounded-[14px] text-[var(--ink)] placeholder:text-[var(--muted)] transition-colors duration-150 focus:outline-none focus:border-[var(--edge)] focus:bg-[var(--surface)];
   min-height: 44px;
 }
 
 @utility input-error {
-  @apply input border-red-300 focus:border-red-500 focus:ring-red-500/20;
+  @apply input border-[var(--red)] focus:border-[var(--red)];
+}
+
+@utility card {
+  @apply bg-[var(--surface)] text-[var(--ink)] border border-[var(--edge)] rounded-[22px];
+}
+
+@utility card-hover {
+  @apply card transition-transform duration-150 hover:-translate-y-0.5;
+}
+
+@utility card-interactive {
+  @apply card-hover cursor-pointer active:scale-[0.99];
 }
 
 @utility modal-backdrop {
-  @apply fixed inset-0 bg-green-950/60 backdrop-blur-sm z-[1040];
+  @apply fixed inset-0 bg-black/60 backdrop-blur-sm z-[1040];
 }
 
-@utility dropdown-menu {
-  @apply bg-white border border-green-200 rounded-2xl shadow-soft py-2 min-w-[200px];
+@utility skeleton {
+  @apply animate-pulse bg-[var(--surface-alt)] rounded-xl;
 }
 
-@utility dropdown-item {
-  @apply flex items-center gap-2 px-4 py-2 text-sm text-ink hover:bg-green-100 transition-colors cursor-pointer;
+@utility badge {
+  @apply inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold uppercase tracking-wider;
 }
 
-@utility status-pending {
-  @apply badge bg-bg-soft text-ink-soft border-line;
+:root[data-theme="dark"] .btn-primary {
+  background-color: var(--bento-cyan);
+  color: #0A0C0F;
+  border-color: var(--bento-cyan);
 }
 
-@utility status-processing {
-  @apply badge bg-green-100 text-green-800 border-green-200 animate-pulse;
-}
-
-@utility status-waiting {
-  @apply badge bg-gold/10 text-ink border-gold/30;
-}
-
-@utility status-approved {
-  @apply badge bg-green-100 text-green-800 border-green-200;
-}
-
-@utility status-rejected {
-  @apply badge bg-red-50 text-red-700 border-red-200;
-}
-
-/* ============================================
-   MOTION - load + scroll reveals
-   ============================================ */
-
-@keyframes hero-rise {
-  from { opacity: 0; transform: translateY(18px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes reveal-rise {
-  from { transform: translateY(24px); }
-  to { transform: translateY(0); }
-}
-
-@keyframes float-soft {
-  0%, 100% { transform: rotate(3deg) translateY(0); }
-  50% { transform: rotate(3deg) translateY(-6px); }
-}
-
-@keyframes stamp-press {
-  0% { opacity: 0; transform: scale(1.12); }
-  60% { opacity: 1; transform: scale(0.98); }
-  100% { opacity: 1; transform: scale(1); }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .hero-rise {
-    animation: hero-rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-  }
-
-  [data-ui] .hero-sheet {
-    box-shadow: 0 20px 45px -18px rgba(11, 61, 46, 0.22);
-  }
-
-  [data-ui] .result-float {
-    box-shadow: 0 18px 40px -18px rgba(11, 61, 46, 0.25);
-    animation: float-soft 7s ease-in-out infinite;
-  }
-
-  [data-ui] .stamp-press {
-    animation: stamp-press 0.6s ease-out 0.5s both;
-  }
-
-  @supports (animation-timeline: view()) {
-    .reveal {
-      animation: reveal-rise both linear;
-      animation-timeline: view();
-      animation-range: entry 8% cover 32%;
-    }
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .hero-rise,
-  .reveal {
-    animation: none;
-    opacity: 1;
-    transform: none;
-  }
-}
-
-
-/* Ledger tables keep row rules; they are real tables, not decorative lines. */
 table.ledger tbody tr + tr {
-  border-top: 1px solid var(--color-line);
+  border-top: 1px solid var(--line);
 }

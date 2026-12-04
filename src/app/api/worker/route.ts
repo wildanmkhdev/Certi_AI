@@ -7,7 +7,7 @@ export const maxDuration = 300;
 
 function isAuthorized(request: NextRequest): boolean {
   const expectedSecret = process.env.CRON_SECRET;
-  if (!expectedSecret) return true; // No secret configured — allow all (dev mode)
+  if (!expectedSecret) return true; // No secret configured, allow all (dev mode)
 
   // Vercel Cron sends: Authorization: Bearer <CRON_SECRET>
   const authHeader = request.headers.get('authorization');
@@ -24,7 +24,7 @@ function isAuthorized(request: NextRequest): boolean {
  * GET /api/worker
  *
  * Called by Vercel Cron (every minute via vercel.json).
- * Also used as health check — returns queue stats when no jobs to process.
+ * Also used as health check: returns queue stats when no jobs to process.
  */
 export async function GET(request: NextRequest) {
   if (!isAuthorized(request)) {

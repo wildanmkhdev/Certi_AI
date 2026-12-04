@@ -15,25 +15,26 @@ export function Badge({
   className = '',
   ...props
 }: BadgeProps) {
-  const baseClasses = 'inline-flex items-center gap-1.5 rounded-full font-semibold border';
+  const baseClasses =
+    'inline-flex items-center gap-1.5 rounded-full font-mono font-semibold uppercase tracking-wider border whitespace-nowrap';
 
   const variants = {
-    default: 'bg-bg-soft text-ink-soft border-line',
-    success: 'bg-green-100 text-green-800 border-green-200',
-    warning: 'bg-gold/10 text-ink border-gold/30',
-    error: 'bg-red-50 text-red-700 border-red-200',
-    info: 'bg-green-100 text-green-800 border-green-200',
-    uinsu: 'bg-green-100 text-green-800 border-green-600/30',
+    default: 'bg-[var(--surface-alt)] text-[var(--soft)] border-[var(--line)]',
+    success: 'bg-[var(--mint)] text-[var(--green)] border-[var(--green)]/30',
+    warning: 'bg-[var(--amber-bg)] text-[var(--amber)] border-[var(--amber)]/35',
+    error: 'bg-[var(--pink)] text-[var(--red)] border-[var(--red)]/35',
+    info: 'bg-[var(--bento-cyan)]/15 text-[var(--ink)] border-[var(--bento-cyan)]/50',
+    uinsu: 'bg-[var(--bento-sage)] text-[var(--ink)] border-[var(--edge)]/30',
   };
 
   const sizes = {
-    sm: 'px-2.5 py-1 text-[13px]',
-    md: 'px-3 py-1 text-[14px]',
-    lg: 'px-3.5 py-1.5 text-[15px]',
+    sm: 'px-2.5 py-0.5 text-[10px]',
+    md: 'px-3 py-1 text-[11px]',
+    lg: 'px-3.5 py-1.5 text-[12px]',
   };
-  
-  const classes = `${baseClasses} ${variants[variant]} ${sizes[size]} ${className}`;
-  
+
+  const classes = `${baseClasses} ${variants[variant]} ${sizes[size]} ${className}`.trim();
+
   return (
     <span className={classes} {...props}>
       {icon && icon}
@@ -49,7 +50,10 @@ export interface StatusBadgeProps {
 }
 
 export function StatusBadge({ status, size = 'md' }: StatusBadgeProps) {
-  const statusConfig: Record<CertificateStatus, { label: string; variant: BadgeProps['variant']; animate?: boolean }> = {
+  const statusConfig: Record<
+    CertificateStatus,
+    { label: string; variant: BadgeProps['variant']; animate?: boolean }
+  > = {
     pending: { label: 'Mengantri', variant: 'default' },
     processing: { label: 'Sedang Diproses', variant: 'info', animate: true },
     ai_completed: { label: 'Rekomendasi Siap', variant: 'info' },
@@ -58,10 +62,10 @@ export function StatusBadge({ status, size = 'md' }: StatusBadgeProps) {
     rejected: { label: 'Ditolak', variant: 'error' },
     failed: { label: 'Gagal Diproses', variant: 'error' },
   };
-  
+
   const config = statusConfig[status];
   const animateClass = config.animate ? 'animate-pulse' : '';
-  
+
   return (
     <Badge variant={config.variant} size={size} className={animateClass}>
       {config.label}

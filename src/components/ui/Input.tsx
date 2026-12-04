@@ -15,28 +15,25 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
     const hasError = !!error;
 
     const inputClasses = `
-      w-full min-h-[44px] px-4 py-2.5 bg-white border rounded-[10px] text-ink placeholder-ink-soft/60
-      transition-all duration-200
-      focus:outline-none focus:ring-2
-      ${hasError
-        ? 'border-red-300 focus:border-red-500 focus:ring-red-500/20'
-        : 'border-green-200 focus:border-green-700 focus:ring-green-700/20'
-      }
+      ${hasError ? 'input-error' : 'input'}
       ${icon ? (iconPosition === 'left' ? 'pl-11' : 'pr-11') : ''}
       ${className}
-    `;
+    `.trim();
 
     return (
       <div className="space-y-1.5">
         {label && (
-          <label htmlFor={inputId} className="block text-[15px] font-semibold text-ink">
+          <label
+            htmlFor={inputId}
+            className="block text-[13px] font-semibold tracking-tight text-[var(--ink)]"
+          >
             {label}
           </label>
         )}
 
         <div className="relative">
           {icon && iconPosition === 'left' && (
-            <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-ink-soft/70">
+            <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[var(--muted)]">
               {icon}
             </div>
           )}
@@ -50,23 +47,27 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
           />
 
           {icon && iconPosition === 'right' && (
-            <div className="absolute inset-y-0 right-0 pr-3.5 flex items-center pointer-events-none text-ink-soft/70">
+            <div className="absolute inset-y-0 right-0 pr-3.5 flex items-center pointer-events-none text-[var(--muted)]">
               {icon}
             </div>
           )}
         </div>
 
         {error && (
-          <p className="text-[15px] text-red-600 flex items-center gap-1">
-            <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
-              <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+          <p className="text-[13px] font-medium text-[var(--red)] flex items-center gap-1.5">
+            <svg className="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+              <path
+                fillRule="evenodd"
+                d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"
+                clipRule="evenodd"
+              />
             </svg>
             {error}
           </p>
         )}
 
         {hint && !error && (
-          <p className="text-[15px] text-ink-soft">{hint}</p>
+          <p className="text-[13px] text-[var(--soft)]">{hint}</p>
         )}
       </div>
     );
@@ -88,20 +89,17 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
     const hasError = !!error;
 
     const textareaClasses = `
-      w-full px-4 py-2.5 bg-white border rounded-[10px] text-ink placeholder-ink-soft/60
-      transition-all duration-200
-      focus:outline-none focus:ring-2 resize-none
-      ${hasError
-        ? 'border-red-300 focus:border-red-500 focus:ring-red-500/20'
-        : 'border-green-200 focus:border-green-700 focus:ring-green-700/20'
-      }
+      ${hasError ? 'input-error' : 'input'} resize-none
       ${className}
-    `;
+    `.trim();
 
     return (
       <div className="space-y-1.5">
         {label && (
-          <label htmlFor={textareaId} className="block text-[15px] font-semibold text-ink">
+          <label
+            htmlFor={textareaId}
+            className="block text-[13px] font-semibold tracking-tight text-[var(--ink)]"
+          >
             {label}
           </label>
         )}
@@ -115,16 +113,20 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
         />
 
         {error && (
-          <p className="text-[15px] text-red-600 flex items-center gap-1">
-            <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
-              <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+          <p className="text-[13px] font-medium text-[var(--red)] flex items-center gap-1.5">
+            <svg className="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+              <path
+                fillRule="evenodd"
+                d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"
+                clipRule="evenodd"
+              />
             </svg>
             {error}
           </p>
         )}
 
         {hint && !error && (
-          <p className="text-[15px] text-ink-soft">{hint}</p>
+          <p className="text-[13px] text-[var(--soft)]">{hint}</p>
         )}
       </div>
     );

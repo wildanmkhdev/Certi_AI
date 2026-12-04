@@ -1,6 +1,6 @@
 import type { Certificate } from '@/types/database';
-import { Calendar, Layers, Trash2, Eye } from 'lucide-react';
-import { StatusBadge, Card, Button } from '@/components/ui';
+import { Calendar, Layers, Trash2, Eye, Award, Clock } from 'lucide-react';
+import { StatusBadge, Button } from '@/components/ui';
 
 export interface CertificateCardProps {
   certificate: Certificate;
@@ -24,99 +24,102 @@ export function CertificateCard({
   };
 
   return (
-    <Card hover className="p-5 space-y-4">
-      {/* Header */}
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex-1 min-w-0">
-          <h3 className="font-display text-[17px] font-semibold text-green-950 truncate">
+    <article className="bento-card p-5 flex flex-col justify-between gap-4 hover:-translate-y-0.5 h-full">
+      <div className="space-y-3.5">
+        {/* Top Eyebrow & Status */}
+        <div className="flex items-center justify-between gap-2 flex-wrap">
+          <span className="bento-eyebrow text-[var(--ink)]">
+            {certificate.category || 'Sertifikat'}
+          </span>
+          <StatusBadge status={certificate.status} size="sm" />
+        </div>
+
+        {/* Title & Organizer */}
+        <div className="min-w-0">
+          <h3 className="font-display text-base font-bold text-[var(--ink)] leading-snug line-clamp-2">
             {certificate.title || certificate.file_name}
           </h3>
-          <p className="text-[15px] text-ink-soft mt-1 truncate">
-            {certificate.organizer || 'Penyelenggara tidak diketahui'}
+          <p className="text-xs sm:text-sm text-[var(--soft)] mt-1 truncate">
+            {certificate.organizer || 'Penyelenggara belum teridentifikasi'}
           </p>
         </div>
-        <StatusBadge status={certificate.status} size="sm" />
-      </div>
 
-      {/* Details */}
-      <div className="space-y-2 text-[15px]">
-        {certificate.category && (
-          <div className="flex items-center justify-between">
-            <span className="text-ink-soft">Kategori</span>
-            <span className="badge-uinsu text-[13px]">{certificate.category}</span>
+        {/* Metadata Chips */}
+        {(certificate.event_date || certificate.duration_hours) && (
+          <div className="flex items-center gap-3 flex-wrap text-xs font-mono text-[var(--soft)] tabular-nums">
+            {certificate.event_date && (
+              <span className="inline-flex items-center gap-1.5 bg-[var(--surface-alt)] border border-[var(--line)] px-2.5 py-1 rounded-full">
+                <Calendar className="w-3 h-3" />
+                {formatDate(certificate.event_date)}
+              </span>
+            )}
+            {certificate.duration_hours && (
+              <span className="inline-flex items-center gap-1.5 bg-[var(--surface-alt)] border border-[var(--line)] px-2.5 py-1 rounded-full">
+                <Layers className="w-3 h-3" />
+                {certificate.duration_hours} Jam
+              </span>
+            )}
           </div>
         )}
 
-        {certificate.event_date && (
-          <div className="flex items-center justify-between">
-            <span className="text-ink-soft flex items-center gap-1">
-              <Calendar className="w-3.5 h-3.5" />
-              Tanggal
-            </span>
-            <span className="font-medium text-ink">{formatDate(certificate.event_date)}</span>
-          </div>
-        )}
-
-        {certificate.duration_hours && (
-          <div className="flex items-center justify-between">
-            <span className="text-ink-soft flex items-center gap-1">
-              <Layers className="w-3.5 h-3.5" />
-              Durasi
-            </span>
-            <span className="font-medium text-ink">{certificate.duration_hours} Jam</span>
-          </div>
-        )}
-
+        {/* Approved Weight Highlight */}
         {certificate.status === 'approved' && certificate.final_weight !== null && (
-          <div className="flex items-center justify-between pt-2 border-t border-line">
-            <span className="text-ink-soft font-semibold">Bobot Disetujui</span>
-            <span className="text-2xl font-semibold text-green-800">{certificate.final_weight}</span>
+          <div className="rounded-[14px] bg-[var(--bento-sage)] px-3.5 py-2.5 flex items-center justify-between gap-2 border border-[var(--edge)]/15">
+            <span className="inline-flex items-center gap-1.5 text-xs font-mono font-bold uppercase tracking-wider text-[var(--ink)]">
+              <Award className="w-3.5 h-3.5" />
+              Bobot Disetujui
+            </span>
+            <span className="font-display text-2xl font-extrabold text-[var(--ink)] tabular-nums leading-none">
+              {certificate.final_weight}
+            </span>
           </div>
         )}
 
+        {/* Waiting Review Banner */}
         {certificate.status === 'waiting_review' && (
-          <div className="bg-green-100/60 border border-green-600/30 rounded-[14px] p-2.5 flex items-center justify-between mt-2">
-            <div className="flex items-center gap-1.5 text-[13px] text-green-800 font-semibold">
-              <span>Rekomendasi Sistem Siap</span>
-            </div>
-            <span className="text-[13px] font-semibold bg-white px-2 py-0.5 rounded-full border border-green-200 text-ink">
-              Menunggu Dosen
+          <div className="rounded-[14px] bg-[var(--surface-alt)] border border-[var(--line)] px-3.5 py-2.5 flex items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--ink)]">
+              <Clock className="w-3.5 h-3.5 text-[var(--amber)]" />
+              Rekomendasi AI Siap
+            </span>
+            <span className="text-[10.5px] font-mono font-semibold uppercase tracking-wider text-[var(--soft)]">
+              Antrean Dosen
             </span>
           </div>
         )}
       </div>
 
-      {/* Actions */}
-      {showActions && (
-        <div className="flex items-center gap-2 pt-2 border-t border-line">
-          <Button
-            variant="primary"
-            size="sm"
-            icon={<Eye className="w-3.5 h-3.5" />}
-            onClick={() => onView(certificate)}
-            fullWidth
-          >
-            Detail
-          </Button>
-
-          {onDelete && certificate.status !== 'approved' && (
+      {/* Bottom Actions & Timestamp */}
+      <div className="space-y-3 pt-3 border-t border-[var(--line)]">
+        {showActions && (
+          <div className="flex items-center gap-2">
             <Button
-              variant="secondary"
+              variant="primary"
               size="sm"
-              icon={<Trash2 className="w-3.5 h-3.5" />}
-              onClick={() => onDelete(certificate)}
-              className="text-red-600 hover:text-red-700 hover:bg-red-50"
+              icon={<Eye className="w-3.5 h-3.5" />}
+              onClick={() => onView(certificate)}
+              fullWidth
             >
-              Hapus
+              Detail
             </Button>
-          )}
-        </div>
-      )}
 
-      {/* Upload Time */}
-      <div className="text-[13px] text-ink-soft/70 pt-2 border-t border-line">
-        Diunggah {formatDate(certificate.created_at)}
+            {onDelete && certificate.status !== 'approved' && (
+              <Button
+                variant="danger"
+                size="sm"
+                icon={<Trash2 className="w-3.5 h-3.5" />}
+                onClick={() => onDelete(certificate)}
+              >
+                Hapus
+              </Button>
+            )}
+          </div>
+        )}
+
+        <div className="text-[11px] font-mono text-[var(--muted)] tabular-nums">
+          Diunggah {formatDate(certificate.created_at)}
+        </div>
       </div>
-    </Card>
+    </article>
   );
 }

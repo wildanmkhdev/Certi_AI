@@ -21,3 +21,13 @@ export { Skeleton, SkeletonText, SkeletonCard } from './Skeleton';
 
 export { BrandMark } from './BrandMark';
 export type { BrandMarkProps } from './BrandMark';
+
+export {
+  BentoDonut,
+  BentoBarChart,
+  BentoStepBar,
+  BentoPulseBadge,
+  BentoArrowButton,
+  ThemeToggleButton,
+} from './BentoPrimitives';
+export type { BentoBarItem } from './BentoPrimitives';

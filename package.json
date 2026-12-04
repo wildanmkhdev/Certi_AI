@@ -12,10 +12,12 @@
     "@google/genai": "^2.17.1",
     "@supabase/ssr": "^0.12.4",
     "@supabase/supabase-js": "^2.112.3",
+    "@types/three": "^0.186.0",
     "lucide-react": "^1.31.0",
     "next": "16.3.5",
     "react": "19.2.8",
     "react-dom": "19.2.8",
+    "three": "^0.187.0",
     "zod": "^4.4.3"
   },
   "devDependencies": {

@@ -2,9 +2,9 @@
  * Queue Processor
  *
  * Manages job lifecycle:
- * - claimJob()     — atomically claim one queued job
- * - processJob()   — run AI pipeline and save results
- * - runWorker()    — claim + process up to MAX_CONCURRENCY slots
+ * - claimJob(): atomically claim one queued job
+ * - processJob(): run AI pipeline and save results
+ * - runWorker(): claim + process up to MAX_CONCURRENCY slots
  */
 
 import { createAdminClient } from '@/lib/supabase/admin';
@@ -98,7 +98,7 @@ export async function processJob(job: ClaimedJob): Promise<void> {
       : 1;
     const safeConfidence = typeof result.analysis.confidence === 'number'
       ? Math.min(1, Math.max(0, result.analysis.confidence))
-      : 0.9;
+      : 0.5;
 
     // Save AI analysis result (delete old row if re-run, then insert)
     await supabase

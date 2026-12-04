@@ -4,12 +4,7 @@ export function Skeleton({
   className = '',
   ...props
 }: React.HTMLAttributes<HTMLDivElement>) {
-  return (
-    <div
-      className={`animate-shimmer bg-green-100 rounded-[10px] ${className}`}
-      {...props}
-    />
-  );
+  return <div className={`skeleton ${className}`.trim()} {...props} />;
 }
 
 export function SkeletonText({ lines = 3 }: { lines?: number }) {
@@ -29,7 +24,7 @@ export function SkeletonText({ lines = 3 }: { lines?: number }) {
 
 export function SkeletonCard() {
   return (
-    <div className="bg-white border border-line rounded-[20px] p-6 space-y-4">
+    <div className="bento-card p-6 space-y-4">
       <Skeleton className="h-6 w-2/3" />
       <SkeletonText lines={3} />
     </div>

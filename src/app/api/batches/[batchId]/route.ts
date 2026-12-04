@@ -43,7 +43,7 @@ export async function GET(
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
     }
 
-    // Fetch jobs — only columns that actually exist in certificates table
+    // Fetch jobs with only columns that actually exist in certificates table
     const { data: jobs, error: jobsError } = await supabase
       .from('review_jobs')
       .select(`

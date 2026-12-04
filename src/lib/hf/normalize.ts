@@ -91,9 +91,10 @@ export function normalizeQwenResult(rawText: string): Record<string, unknown> {
     duration_hours: duration,
     activity_type: toStringOrNull(json.activity_type),
     certificate_number: toStringOrNull(json.certificate_number),
+    role: toStringOrNull(json.role),
     level: toStringOrNull(json.level),
     valid: toBoolean(json.valid, true),
-    category: toStringOrNull(json.category) ?? toStringOrNull(json.activity_type) ?? 'Seminar',
+    category: toStringOrNull(json.category) ?? toStringOrNull(json.activity_type),
     weight:
       weight !== null
         ? Math.max(0, Math.round(weight))
@@ -101,7 +102,7 @@ export function normalizeQwenResult(rawText: string): Record<string, unknown> {
     confidence:
       confidence !== null
         ? Math.min(1, Math.max(0, confidence))
-        : toNumberOrNull(json.relevance_score) ?? 0.9,
+        : toNumberOrNull(json.relevance_score) ?? 0.5,
     reason: toStringOrNull(json.reason) ?? '',
     recommendation: toStringOrNull(json.recommendation) ?? 'Layak disetujui',
   } satisfies Record<string, unknown>;

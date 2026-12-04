@@ -1,39 +1,30 @@
 /**
- * AI Pipeline for Certificate Analysis (Single-Pass Optimized)
+ * AI Pipeline for Certificate Analysis (single pass).
  *
- * Combines extraction and weight analysis into 1 single Gemini 3.5 Flash call
- * reducing execution time from ~9s to ~3s.
+ * Provider selection and retries live in ./providers. This module owns the
+ * prompt, the output schema, and the deterministic UINSU weight rules. It
+ * never fabricates analysis: if no provider returns usable JSON, it throws so
+ * the job is marked failed.
  */
 
-import { ai } from '@/lib/gemini/client';
-import { detectLevel, detectRole, getCategoryFromActivity, getWeightFromRules } from './uinsu-rules';
-import { callHuggingFaceVision, getHfModel } from '@/lib/hf/client';
+import { generateCertificateAnalysis } from './providers';
+import {
+  detectLevelKey,
+  detectRoleInReason,
+  detectRoleKey,
+  getCategoryFromActivity,
+  getWeightFromRules,
+  LEVEL_LABELS,
+  normalizeCategory,
+  normalizeLevelKey,
+  normalizeRoleKey,
+  ROLE_LABELS,
+  type LevelKey,
+  type RoleKey,
+} from './uinsu-rules';
 import { normalizeQwenResult } from '@/lib/hf/normalize';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { z } from 'zod';
-
-/**
- * Race a promise against a timeout. The timer is cleared once the race settles
- * and a no-op rejection handler is attached to the losing promise so a late
- * provider failure never surfaces as an unhandled rejection.
- */
-async function withTimeout<T>(
-  promise: Promise<T>,
-  ms: number,
-  message: string
-): Promise<T> {
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const timeout = new Promise<never>((_, reject) => {
-    timer = setTimeout(() => reject(new Error(message)), ms);
-  });
-  // Swallow the provider rejection if the timeout wins the race.
-  promise.catch(() => {});
-  try {
-    return await Promise.race([promise, timeout]);
-  } finally {
-    if (timer) clearTimeout(timer);
-  }
-}
 
 export const combinedSchema = z.object({
   participant_name: z.string().nullable().default(null),
@@ -43,13 +34,14 @@ export const combinedSchema = z.object({
   duration_hours: z.number().nullable().default(null),
   activity_type: z.string().nullable().default(null),
   certificate_number: z.string().nullable().default(null),
-  level: z.string().nullable().default(null), // local / national / international
+  role: z.string().nullable().default(null),
+  level: z.string().nullable().default(null),
   valid: z.boolean().default(true),
-  category: z.string().nullable().default('Seminar'),
+  category: z.string().nullable().default(null),
   weight: z.number().default(1),
-  confidence: z.number().min(0).max(1).default(0.9),
+  confidence: z.number().min(0).max(1).default(0.5),
   reason: z.string().nullable().default(''),
-  recommendation: z.string().nullable().default('Layak disetujui'),
+  recommendation: z.string().nullable().default('Perlu verifikasi lebih lanjut'),
 });
 
 export type CombinedAnalysisResult = z.infer<typeof combinedSchema>;
@@ -63,6 +55,7 @@ export interface PipelineResult {
     duration_hours: number | null;
     activity_type: string | null;
     certificate_number: string | null;
+    role: string | null;
     level: string | null;
   };
   analysis: {
@@ -76,162 +69,90 @@ export interface PipelineResult {
   modelName: string;
 }
 
+function toErrorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
+
+/** Caps confidence when the certificate itself did not yield core fields. */
+function calibrateConfidence(
+  confidence: number,
+  extraction: PipelineResult['extraction'],
+  hasKnownCategory: boolean
+): number {
+  let value = Math.min(1, Math.max(0, confidence));
+
+  if (!extraction.activity_name || !hasKnownCategory) value = Math.min(value, 0.5);
+  if (!extraction.event_date) value = Math.min(value, 0.8);
+  if (!extraction.organizer) value = Math.min(value, 0.7);
+
+  return Math.round(value * 100) / 100;
+}
+
 function applyUinsuFiltering(result: PipelineResult, certFileName: string): PipelineResult {
-  const extraction = result.extraction;
-  const analysis = result.analysis;
-  
-  let detectedLevel = extraction.level;
-  let detectedRole: string | null = null;
-  let detectedCategory = getCategoryFromActivity(extraction.activity_name || certFileName);
-  let newWeight = analysis.weight;
-  
-  if (!detectedLevel) {
-    detectedLevel = detectLevel(extraction.organizer || certFileName);
-  }
-  
-  if (!detectedRole) {
-    detectedRole = detectRole(extraction.activity_name || extraction.organizer || certFileName);
-  }
-  
-  if (analysis.category) {
-    detectedCategory = getCategoryFromActivity(analysis.category);
-  }
-  
-  newWeight = getWeightFromRules(detectedCategory, detectedLevel, detectedRole, extraction.duration_hours);
-  
-  const isAdjusted = newWeight !== analysis.weight;
-  
-  let newReason = analysis.reason;
-  if (isAdjusted) {
-    newReason = `${analysis.reason || ''} ${analysis.reason ? '; ' : ''}Dijesuaikan dengan pedoman SKK UINSU: ${detectedCategory} (${detectedLevel || 'default'}) + ${detectedRole || 'partisipan'} = Bobot ${newWeight}`;
-  } else {
-    newReason = `${analysis.reason || ''} ${analysis.reason ? '; ' : ''}Sesuai pedoman SKK UINSU: ${detectedCategory} (${detectedLevel || 'default'}) + ${detectedRole || 'partisipan'} = Bobot ${newWeight}`;
-  }
-  
+  const { extraction, analysis } = result;
+
+  const detectedCategory =
+    normalizeCategory(analysis.category) ??
+    normalizeCategory(extraction.activity_type) ??
+    getCategoryFromActivity(extraction.activity_name) ??
+    getCategoryFromActivity(certFileName) ??
+    'Other';
+
+  const detectedLevel: LevelKey | null =
+    normalizeLevelKey(extraction.level) ??
+    detectLevelKey(extraction.organizer) ??
+    detectLevelKey(extraction.activity_name) ??
+    detectLevelKey(certFileName);
+
+  const detectedRole: RoleKey | null =
+    normalizeRoleKey(extraction.role) ??
+    detectRoleInReason(analysis.reason) ??
+    detectRoleKey(extraction.activity_name) ??
+    detectRoleKey(extraction.organizer);
+
+  const newWeight = getWeightFromRules(
+    detectedCategory,
+    detectedLevel,
+    detectedRole,
+    extraction.duration_hours
+  );
+
+  const roleLabel = ROLE_LABELS[detectedRole ?? 'participant'];
+  const levelLabel = detectedLevel ? LEVEL_LABELS[detectedLevel] : 'tidak diketahui';
+  const ruleNote = `${
+    newWeight !== analysis.weight ? 'Disesuaikan dengan' : 'Sesuai'
+  } pedoman SKK UINSU: ${detectedCategory} (${levelLabel}) + ${roleLabel} = Bobot ${newWeight}`;
+  const baseReason = analysis.reason?.trim() ?? '';
+  const newReason = baseReason ? `${baseReason} ; ${ruleNote}` : ruleNote;
+
+  const hasKnownCategory = detectedCategory !== 'Other';
+  const isComplete = Boolean(extraction.activity_name) && hasKnownCategory;
+  const recommendation = !analysis.valid
+    ? 'Tidak layak'
+    : isComplete
+      ? 'Layak disetujui'
+      : 'Perlu verifikasi lebih lanjut';
+
   return {
     extraction: {
       ...extraction,
+      role: detectedRole,
       level: detectedLevel,
     },
     analysis: {
       ...analysis,
       weight: newWeight,
       category: detectedCategory,
+      confidence: calibrateConfidence(analysis.confidence, extraction, hasKnownCategory),
       reason: newReason,
-      recommendation: newWeight > 0 ? 'Layak disetujui' : 'Perlu verifikasi lebih lanjut',
+      recommendation,
     },
     modelName: result.modelName,
   };
 }
 
-function mockPipeline(fileName: string): PipelineResult {
-  const lower = fileName.toLowerCase();
-  let category = 'Seminar';
-  let weight = 1;
-  let activity_name = 'Seminar Nasional Teknologi';
-  let organizer = 'Universitas Terbuka';
-
-  if (lower.includes('workshop') || lower.includes('work')) {
-    category = 'Workshop';
-    weight = 1;
-    activity_name = 'Workshop Pengembangan Web';
-    organizer = 'Developer Circle';
-  } else if (lower.includes('comp') || lower.includes('lomba')) {
-    category = 'Competition';
-    weight = 2;
-    activity_name = 'Kompetisi Pemrograman Nasional';
-    organizer = 'Kemendikbud';
-  } else if (lower.includes('cert') || lower.includes('sertifikasi')) {
-    category = 'Certification';
-    weight = 3;
-    activity_name = 'Sertifikasi Cloud Architect';
-    organizer = 'AWS Academy';
-  }
-
-  const preliminaryResult: PipelineResult = {
-    extraction: {
-      participant_name: 'Mock Participant',
-      activity_name,
-      organizer,
-      event_date: new Date().toISOString().split('T')[0],
-      duration_hours: 8,
-      activity_type: category,
-      certificate_number: null,
-      level: 'national',
-    },
-    analysis: {
-      valid: true,
-      category,
-      weight,
-      confidence: 0.9,
-      reason: `Mock AI: Mendeteksi ${category} dari nama file. Bobot ${weight} sesuai aturan.`,
-      recommendation: 'Layak disetujui',
-    },
-    modelName: 'mock-ai-fallback',
-  };
-
-  return applyUinsuFiltering(preliminaryResult, fileName);
-}
-
-export async function runPipeline(
-  certificateId: string
-): Promise<PipelineResult> {
-  const supabase = createAdminClient();
-
-  // 1. Fetch certificate row
-  const { data: cert, error } = await supabase
-    .from('certificates')
-    .select('*')
-    .eq('id', certificateId)
-    .single();
-
-  if (error || !cert) {
-    throw new Error(`Certificate not found: ${certificateId}`);
-  }
-
-  // 2. Fetch active rules for prompt context
-  const { data: allRules } = await supabase
-    .from('weight_rules')
-    .select('*')
-    .eq('is_active', true);
-
-  const rulesContextStr = JSON.stringify(allRules ?? [], null, 2);
-
-  // 3. API key check
-  const apiKey = process.env.GEMINI_API_KEY?.trim();
-  const isMock = !apiKey || apiKey === 'your-gemini-api-key';
-
-  if (isMock) {
-    console.warn('[Pipeline] MOCK MODE ACTIVE: GEMINI_API_KEY is not set or default.');
-    await new Promise(r => setTimeout(r, 1000));
-    return mockPipeline(cert.file_name);
-  }
-
-  // Set a timeout promise. Must stay BELOW Vercel's maxDuration (300s)
-  // so the mock fallback always runs before the function is killed.
-  // Budget: Gemini (90s) + OpenRouter (90s) + Hugging Face (80s) + overhead
-  // stays under Vercel's 300s maxDuration.
-  // NOTE: use withTimeout() so losing timeout promises never leak
-  // unhandledRejection errors after the race is already won.
-  const geminiTimeout = 90 * 1000;
-  const openRouterTimeout = 90 * 1000;
-  const hfTimeout = 80 * 1000;
-
-  // 4. Download file
-  const { data: fileData, error: downloadError } = await supabase.storage
-    .from('certificates')
-    .download(cert.file_path);
-
-  if (downloadError || !fileData) {
-    throw new Error(downloadError?.message ?? 'Failed to download certificate file');
-  }
-
-  const arrayBuffer = await fileData.arrayBuffer();
-  const base64Data = Buffer.from(arrayBuffer).toString('base64');
-  const mimeType = cert.file_type;
-
-  // 5. Construct Single-Pass Prompt
-  const prompt = `Kamu adalah sistem AI verifikasi sertifikat akademik otomatis.
+function buildPrompt(rulesContextStr: string): string {
+  return `Kamu adalah sistem AI verifikasi sertifikat akademik otomatis.
 Tugasmu:
 1. Ekstrak data faktual dari berkas sertifikat yang diberikan.
 2. Klasifikasikan jenis kegiatan dan tentukan rekomendasi bobot akademik berdasarkan aturan bobot UINSU berikut:
@@ -246,6 +167,11 @@ Tuntunan Aturan Ringkas:
 - Kompetisi: Lokal (1), Nasional (2), Internasional (3)
 - Sertifikasi Keahlian = Bobot 3
 
+ATURAN ANTI-HALUSINASI (WAJIB):
+- Baca HANYA teks yang benar-benar terlihat pada gambar/berkas sertifikat.
+- Jika suatu informasi tidak terbaca dengan yakin, kembalikan null. JANGAN mengarang nama, penyelenggara, tanggal, durasi, atau nomor sertifikat.
+- Jangan menyimpulkan penyelenggara dari asumsi umum; pakai nama/logo yang tertulis.
+
 WAJIB mengembalikan JSON yang valid dengan struktur berikut:
 {
   "participant_name": "Nama lengkap peserta di sertifikat (atau null)",
@@ -255,7 +181,8 @@ WAJIB mengembalikan JSON yang valid dengan struktur berikut:
   "duration_hours": angka_durasi_jam_sebagai_number (atau null),
   "activity_type": "Kategori: Workshop / Seminar / Webinar / Competition / Certification / Committee / Organization / Other",
   "certificate_number": "Nomor sertifikat (atau null)",
-  "level": "Tingkat: local / national / international (atau null)",
+  "role": "Peran peserta pada sertifikat: participant / officer / speaker (atau null)",
+  "level": "Tingkat: local / national / regional / university / international (atau null)",
   "valid": true/false,
   "category": "Kategori final",
   "weight": angka_bobot_rekomendasi,
@@ -265,135 +192,55 @@ WAJIB mengembalikan JSON yang valid dengan struktur berikut:
 }
 
 Hanya kembalikan JSON yang valid tanpa teks tambahan.`;
+}
 
-  const startTime = Date.now();
+export async function runPipeline(certificateId: string): Promise<PipelineResult> {
+  const supabase = createAdminClient();
 
-  let responseText: string | null = null;
-  let modelName = 'gemini-3.6-flash';
+  const { data: cert, error } = await supabase
+    .from('certificates')
+    .select('*')
+    .eq('id', certificateId)
+    .single();
 
-  // 1) Try Gemini first
-  try {
-    console.log(`[Pipeline] Gemini 3.6 Flash starting for: ${cert.file_name}`);
-    const response = await withTimeout(
-      ai.models.generateContent({
-        model: 'gemini-3.6-flash',
-        contents: [
-          {
-            role: 'user',
-            parts: [
-              { inlineData: { data: base64Data, mimeType } },
-              { text: prompt },
-            ],
-          },
-        ],
-        config: {
-          responseMimeType: 'application/json',
-        },
-      }),
-      geminiTimeout,
-      'Gemini API timeout after 90s'
+  if (error || !cert) {
+    throw new Error(`Certificate not found: ${certificateId}`);
+  }
+
+  const { data: allRules } = await supabase
+    .from('weight_rules')
+    .select('*')
+    .eq('is_active', true);
+
+  if (!process.env.GEMINI_API_KEY?.trim()) {
+    throw new Error(
+      'GEMINI_API_KEY belum dikonfigurasi. Analisis tidak dijalankan agar tidak menyimpan data palsu.'
     );
-    responseText = response?.text ?? null;
-    console.log(`[Pipeline] Gemini succeeded in ${Date.now() - startTime}ms`);
-  } catch (apiError) {
-    const message = apiError instanceof Error ? apiError.message : String(apiError);
-    const status =
-      typeof apiError === 'object' && apiError !== null && 'status' in apiError
-        ? (apiError as { status?: unknown }).status
-        : undefined;
-    console.error('[Pipeline] Gemini API Error:', message);
-    const isGeminiRetryable =
-      status === 403 ||
-      status === 429 ||
-      status === 503 ||
-      message.includes('leaked') ||
-      message.includes('PERMISSION_DENIED') ||
-      message.includes('quota') ||
-      message.includes('timeout');
-
-    if (!isGeminiRetryable) throw apiError;
-    console.warn('[Pipeline] Gemini failed (403/429/503/quota/timeout/leaked), trying OpenRouter fallback...');
   }
 
-  // 2) Fallback to OpenRouter if Gemini failed or returned empty
-  if (!responseText) {
-    try {
-      const openRouterModel = process.env.OPENROUTER_MODEL?.trim() || 'google/gemini-2.5-flash';
-      console.log(`[Pipeline] OpenRouter fallback (${openRouterModel}) starting for: ${cert.file_name}`);
-      const openRouterKey = process.env.OPENROUTER_API_KEY?.trim();
-      if (!openRouterKey) {
-        console.warn('[Pipeline] OPENROUTER_API_KEY not set, skipping OpenRouter fallback');
-      } else {
-        const dataUrl = `data:${mimeType};base64,${base64Data}`;
-        const response = await withTimeout(
-          fetch('https://openrouter.ai/api/v1/chat/completions', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              Authorization: `Bearer ${openRouterKey}`,
-            },
-            body: JSON.stringify({
-              model: openRouterModel,
-              messages: [
-                {
-                  role: 'user',
-                  content: [
-                    { type: 'text', text: prompt },
-                    { type: 'image_url', image_url: { url: dataUrl } },
-                  ],
-                },
-              ],
-              response_format: { type: 'json_object' },
-            }),
-          }),
-          openRouterTimeout,
-          'OpenRouter API timeout after 90s'
-        );
+  const { data: fileData, error: downloadError } = await supabase.storage
+    .from('certificates')
+    .download(cert.file_path);
 
-        if (!response.ok) {
-          throw new Error(`OpenRouter HTTP ${response.status}: ${await response.text()}`);
-        }
-
-        const data = await response.json();
-        responseText = data?.choices?.[0]?.message?.content ?? null;
-        modelName = `openrouter:${openRouterModel}`;
-        console.log(`[Pipeline] OpenRouter succeeded in ${Date.now() - startTime}ms`);
-      }
-    } catch (orError) {
-      console.error('[Pipeline] OpenRouter API Error:', orError instanceof Error ? orError.message : orError);
-      responseText = null;
-    }
+  if (downloadError || !fileData) {
+    throw new Error(downloadError?.message ?? 'Failed to download certificate file');
   }
 
-  // 3) Fallback to Hugging Face Qwen-VL if Gemini + OpenRouter failed/empty
-  if (!responseText) {
-    try {
-      const hfModel = getHfModel();
-      console.log(`[Pipeline] Hugging Face fallback (${hfModel}) starting for: ${cert.file_name}`);
-      const dataUrl = `data:${mimeType};base64,${base64Data}`;
-      const hfResponse = await withTimeout(
-        callHuggingFaceVision({ dataUrl, prompt }),
-        hfTimeout,
-        'Hugging Face API timeout after 80s'
-      );
-      responseText = hfResponse;
-      modelName = `hf:${hfModel}`;
-      console.log(`[Pipeline] Hugging Face succeeded in ${Date.now() - startTime}ms`);
-    } catch (hfError) {
-      console.error('[Pipeline] Hugging Face API Error:', hfError instanceof Error ? hfError.message : hfError);
-      responseText = null;
-    }
-  }
+  const arrayBuffer = await fileData.arrayBuffer();
+  const base64Data = Buffer.from(arrayBuffer).toString('base64');
+  const mimeType = cert.file_type;
+  const prompt = buildPrompt(JSON.stringify(allRules ?? [], null, 2));
 
-  // 4) Final fallback: mock mode if all providers failed/empty
-  if (!responseText) {
-    console.warn('[Pipeline] Gemini + OpenRouter + Hugging Face all failed/empty, using MOCK fallback');
-    return mockPipeline(cert.file_name);
-  }
+  console.log(`[Pipeline] Analyzing ${cert.file_name} (${mimeType})`);
+  const { text, modelName } = await generateCertificateAnalysis({ base64Data, mimeType }, prompt);
+  console.log(`[Pipeline] ${modelName} returned a response`);
 
-  // Normalize provider output (strips ```json, coerces types) and validate
-  // against the existing CertiAI schema (single source of truth).
-  const parsed = combinedSchema.parse(normalizeQwenResult(responseText));
+  let parsed: CombinedAnalysisResult;
+  try {
+    parsed = combinedSchema.parse(normalizeQwenResult(text));
+  } catch (parseError) {
+    throw new Error(`Output AI tidak valid dari ${modelName}: ${toErrorMessage(parseError)}`);
+  }
 
   const preliminaryResult: PipelineResult = {
     extraction: {
@@ -404,11 +251,12 @@ Hanya kembalikan JSON yang valid tanpa teks tambahan.`;
       duration_hours: parsed.duration_hours,
       activity_type: parsed.activity_type,
       certificate_number: parsed.certificate_number,
+      role: parsed.role,
       level: parsed.level,
     },
     analysis: {
       valid: parsed.valid,
-      category: parsed.category || parsed.activity_type || 'Seminar',
+      category: parsed.category,
       weight: parsed.weight,
       confidence: parsed.confidence,
       reason: parsed.reason,

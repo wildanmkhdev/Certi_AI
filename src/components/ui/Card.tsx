@@ -14,15 +14,8 @@ export function Card({
   className = '',
   ...props
 }: CardProps) {
-  const baseClasses = 'bg-white border border-green-200 rounded-[20px] shadow-soft-sm';
-
-  const hoverClasses = hover || interactive
-    ? 'transition-all duration-300 hover:shadow-soft hover:-translate-y-1'
-    : '';
-
-  const interactiveClasses = interactive
-    ? 'cursor-pointer active:scale-[0.98]'
-    : '';
+  const hoverClasses = hover || interactive ? 'hover:-translate-y-0.5' : '';
+  const interactiveClasses = interactive ? 'cursor-pointer active:scale-[0.99]' : '';
 
   const paddingClasses = {
     none: '',
@@ -31,7 +24,7 @@ export function Card({
     lg: 'p-8',
   };
 
-  const classes = `${baseClasses} ${hoverClasses} ${interactiveClasses} ${paddingClasses[padding]} ${className}`;
+  const classes = `bento-card ${hoverClasses} ${interactiveClasses} ${paddingClasses[padding]} ${className}`.trim();
 
   return (
     <div className={classes} {...props}>
@@ -55,13 +48,22 @@ export function CardHeader({
   ...props
 }: CardHeaderProps) {
   return (
-    <div className={`flex items-start justify-between pb-4 border-b border-line ${className}`} {...props}>
-      <div className="flex-1">
-        {title && <h3 className="font-display text-lg font-semibold text-green-950">{title}</h3>}
-        {description && <p className="text-[15px] text-ink-soft mt-1">{description}</p>}
+    <div
+      className={`flex items-start justify-between gap-4 pb-4 border-b border-[var(--line)] ${className}`.trim()}
+      {...props}
+    >
+      <div className="flex-1 min-w-0">
+        {title && (
+          <h3 className="font-display text-lg font-bold tracking-tight text-[var(--ink)]">
+            {title}
+          </h3>
+        )}
+        {description && (
+          <p className="text-[14px] text-[var(--soft)] mt-1">{description}</p>
+        )}
         {children}
       </div>
-      {action && <div className="ml-4">{action}</div>}
+      {action && <div className="shrink-0">{action}</div>}
     </div>
   );
 }
@@ -72,7 +74,7 @@ export function CardBody({
   ...props
 }: React.HTMLAttributes<HTMLDivElement>) {
   return (
-    <div className={`py-4 ${className}`} {...props}>
+    <div className={`py-4 ${className}`.trim()} {...props}>
       {children}
     </div>
   );
@@ -84,7 +86,10 @@ export function CardFooter({
   ...props
 }: React.HTMLAttributes<HTMLDivElement>) {
   return (
-    <div className={`pt-4 border-t border-line ${className}`} {...props}>
+    <div
+      className={`pt-4 border-t border-[var(--line)] ${className}`.trim()}
+      {...props}
+    >
       {children}
     </div>
   );
